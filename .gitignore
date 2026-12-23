@@ -1,0 +1,4 @@
+# Ignore heavy Blender source/backup files for lightweight web hosting
+*.blend
+*.blend1
+screen_art.png

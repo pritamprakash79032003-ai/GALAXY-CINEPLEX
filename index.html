@@ -1,0 +1,3065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Jai Hind Cinema Hall — 3D Ticket Booking &amp; Owner Command Center</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <style>
+    :root {
+      --bg: #09090b;
+      --bg-elevated: #121216;
+      --surface: rgba(20, 20, 24, 0.86);
+      --surface-solid: #16161b;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-gold: rgba(212, 175, 55, 0.42);
+      --text: #faf8f5;
+      --muted: #a1a1aa;
+      --gold: #d4af37;
+      --gold-light: #f1d592;
+      --crimson: #9f1239;
+      --emerald: #10b981;
+      --cyan: #38bdf8;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(ellipse at 14% 0%, rgba(159, 18, 57, 0.19), transparent 44%),
+        radial-gradient(ellipse at 86% 6%, rgba(212, 175, 55, 0.13), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated Gold Cinema Marquee Ticker */
+    .marquee-wrap {
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      background: linear-gradient(90deg, rgba(159, 18, 57, 0.16), rgba(212, 175, 55, 0.10), rgba(159, 18, 57, 0.16));
+      padding: 9px 0;
+      margin-bottom: 22px;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+    }
+    .marquee-track {
+      display: flex;
+      gap: 44px;
+      width: max-content;
+      animation: marqueeScroll 28s linear infinite;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Snack & Combo Upsell Chips */
+    .snack-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .snack-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .snack-chip:hover { border-color: var(--gold); background: rgba(245, 185, 66, 0.08); }
+    .snack-chip.active {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.16);
+      color: #a7f3d0;
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, #f8e5b2, #d4af37, #f1d592, #d4af37);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: goldShift 6s linear infinite;
+    }
+    @keyframes goldShift {
+      0% { background-position: 0% center; }
+      100% { background-position: 220% center; }
+    }
+
+    /* Ambient film grain overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0);
+      background-size: 28px 28px;
+      opacity: 0.35;
+      z-index: 0;
+    }
+
+    /* NAV */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(5, 6, 11, 0.78);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--gold), var(--crimson));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: #05060b;
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.35);
+    }
+    .brand-text strong {
+      display: block;
+      font-size: 1.05rem;
+      letter-spacing: 2.2px;
+      font-weight: 800;
+    }
+    .brand-text span {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--gold-light);
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 18px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .nav-btn:hover { color: var(--text); }
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      color: #05060b !important;
+      box-shadow: 0 4px 18px rgba(245, 158, 11, 0.3);
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 22px 64px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--border-gold);
+      background:
+        linear-gradient(108deg, rgba(5, 6, 11, 0.94) 38%, rgba(10, 7, 16, 0.56) 72%, rgba(5, 6, 11, 0.42) 100%),
+        url('./jai_hind_cinema_hero.png') center / cover no-repeat;
+      padding: 42px 38px;
+      margin-bottom: 28px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+    }
+    @media (max-width: 880px) {
+      .hero { grid-template-columns: 1fr; padding: 28px 22px; }
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--gold-light);
+      margin-bottom: 14px;
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.65; }
+    }
+    .hero h1 {
+      font-size: clamp(1.9rem, 3.6vw, 3rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--gold-light), var(--gold), #fb7185);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.6;
+      max-width: 560px;
+      margin-bottom: 20px;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #05060b;
+      box-shadow: 0 10px 28px rgba(245, 158, 11, 0.3);
+    }
+    .btn-gold:hover { box-shadow: 0 14px 36px rgba(245, 158, 11, 0.45); transform: translateY(-1px); }
+    .btn-gold:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--border-gold); background: rgba(255,255,255,0.1); }
+    .btn-sm { padding: 7px 13px; font-size: 0.78rem; border-radius: 9px; font-weight: 700; white-space: nowrap; }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .hero-stat {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      backdrop-filter: blur(8px);
+    }
+    .hero-stat strong { display: block; font-size: 1.4rem; color: var(--gold-light); }
+    .hero-stat span { font-size: 0.76rem; color: var(--muted); }
+
+    /* SECTION HEADERS */
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 26px 0 14px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    .section-head small { color: var(--muted); font-size: 0.84rem; }
+
+    /* 3D MOVIE CARDS */
+    .movies-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 18px;
+      perspective: 1100px;
+    }
+    .movie-card {
+      position: relative;
+      border-radius: 18px;
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.16s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      overflow: hidden;
+      animation: cardFloat3D 5.5s ease-in-out infinite;
+    }
+    .movie-card:nth-child(2) { animation-delay: -1.4s; }
+    .movie-card:nth-child(3) { animation-delay: -2.8s; }
+    .movie-card:nth-child(4) { animation-delay: -4.1s; }
+    @keyframes cardFloat3D {
+      0%, 100% { transform: rotateY(-2.5deg) rotateX(1.5deg) translateY(0px); }
+      50% { transform: rotateY(2.5deg) rotateX(-1.5deg) translateY(-6px); }
+    }
+    .movie-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.12) 48%, transparent 72%);
+      background-size: 220% 220%;
+      animation: sheenSweep 6s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes sheenSweep {
+      0% { background-position: 180% 0; }
+      100% { background-position: -80% 0; }
+    }
+    .movie-card:hover {
+      animation-play-state: paused;
+      border-color: rgba(245, 158, 11, 0.72);
+      box-shadow: 0 24px 52px rgba(0, 0, 0, 0.65), 0 0 28px rgba(245, 158, 11, 0.16);
+    }
+    .movie-card.selected {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold), 0 24px 54px rgba(245, 158, 11, 0.24);
+    }
+    .poster-banner {
+      height: 220px;
+      border-radius: 13px;
+      margin-bottom: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      background-size: cover !important;
+      background-position: center center !important;
+      box-shadow: inset 0 -75px 60px -10px rgba(5, 6, 11, 0.92);
+    }
+    .poster-badge {
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      background: rgba(5, 6, 11, 0.78);
+      color: var(--gold-light);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      z-index: 2;
+    }
+    .play-trailer-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.94);
+      z-index: 3;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2px solid rgba(252, 211, 77, 0.9);
+      background: rgba(5, 6, 11, 0.72);
+      color: #fcd34d;
+      font-size: 1.2rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.45);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .play-trailer-btn:hover {
+      transform: translate(-50%, -50%) scale(1.1);
+      background: var(--gold);
+      color: #05060b;
+    }
+    .poster-bottom { z-index: 2; }
+    .poster-title { font-size: 1.2rem; font-weight: 900; text-shadow: 0 2px 12px rgba(0,0,0,0.9); letter-spacing: 0.4px; }
+    .poster-release { font-size: 0.74rem; color: #fde68a; font-weight: 700; margin-top: 2px; }
+    .movie-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .trailer-modal-inner {
+      max-width: 820px !important;
+      width: 96% !important;
+      padding: 18px !important;
+    }
+    .trailer-frame-wrap {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #000;
+      margin: 12px 0;
+      border: 1px solid var(--border-gold);
+    }
+    .trailer-frame-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .movie-meta { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; }
+    .showtimes { display: flex; flex-wrap: wrap; gap: 7px; }
+    .time-chip {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .time-chip:hover { border-color: var(--gold); }
+    .time-chip.active {
+      background: var(--gold);
+      color: #05060b;
+      border-color: var(--gold);
+    }
+
+    /* MAIN 3D AUDITORIUM + CHECKOUT */
+    .booking-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .booking-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Android & Mobile Smoothness */
+    #cinema3D { touch-action: none; }
+    @media (max-width: 680px) {
+      header { padding: 12px 14px; gap: 10px; }
+      .brand-text strong { font-size: 0.92rem; letter-spacing: 1.2px; }
+      .nav-tabs { width: 100%; }
+      .nav-btn { flex: 1; padding: 10px 8px; font-size: 0.8rem; }
+      main { padding: 14px 12px 48px; }
+      .hero { padding: 22px 16px; border-radius: 18px; }
+      .hero h1 { font-size: 1.65rem; }
+      .hero-actions .btn { flex: 1 1 100%; }
+      .movies-grid { grid-template-columns: 1fr; gap: 14px; }
+      .movie-card { animation: none; }
+      .canvas-wrap { height: 340px !important; }
+      .cam-controls {
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        right: 10px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .cam-controls::-webkit-scrollbar { display: none; }
+      .cam-btn { white-space: nowrap; flex-shrink: 0; padding: 8px 11px; font-size: 0.72rem; }
+      .seat-hud { font-size: 0.72rem; padding: 7px 10px; }
+      .quick-seats { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
+      .quick-row { justify-content: flex-start; min-width: max-content; }
+      .q-seat { width: 34px; height: 30px; font-size: 0.72rem; }
+      .q-seat.recliner { width: 44px; }
+      .btn, .time-chip { min-height: 40px; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .kpi-val { font-size: 1.35rem; }
+      .modal { padding: 18px 14px; border-radius: 18px; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      backdrop-filter: blur(14px);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 460px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      background: #04050a;
+    }
+    #cinema3D { width: 100%; height: 100%; display: block; cursor: grab; }
+    #cinema3D:active { cursor: grabbing; }
+
+    .cam-controls {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      z-index: 5;
+    }
+    .cam-btn {
+      background: rgba(5, 6, 11, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.15s;
+    }
+    .cam-btn:hover, .cam-btn.active {
+      background: var(--gold);
+      color: #05060b;
+      border-color: var(--gold);
+    }
+
+    .seat-hud {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(5, 6, 11, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.8rem;
+      backdrop-filter: blur(10px);
+      pointer-events: none;
+      flex-wrap: wrap;
+    }
+
+    .tooltip-3d {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      background: rgba(8, 10, 18, 0.94);
+      border: 1px solid var(--gold);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 0.76rem;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.6);
+      display: none;
+      white-space: nowrap;
+    }
+
+    .legend-bar {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .legend-items { display: flex; flex-wrap: wrap; gap: 14px; }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+    /* QUICK 2D SEAT STRIP (backup accessibility) */
+    .quick-seats {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .quick-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .q-label { width: 20px; font-size: 0.74rem; color: var(--muted); font-weight: 700; text-align: center; }
+    .q-seat {
+      width: 30px;
+      height: 24px;
+      border-radius: 6px 6px 3px 3px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .q-seat:hover:not(:disabled) { border-color: var(--gold); }
+    .q-seat.selected { background: var(--emerald); color: #022c22; border-color: var(--emerald); }
+    .q-seat.booked { background: rgba(225, 29, 72, 0.25); color: #fda4af; border-color: rgba(225, 29, 72, 0.55); cursor: not-allowed; }
+    .q-seat.recliner { width: 38px; border-color: rgba(245, 158, 11, 0.4); }
+
+    /* CHECKOUT FORM */
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+      font-size: 0.88rem;
+    }
+    .summary-row.total {
+      border-bottom: none;
+      font-size: 1.16rem;
+      font-weight: 900;
+      color: var(--gold-light);
+      padding-top: 12px;
+    }
+    .field { margin-top: 12px; }
+    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(5, 6, 11, 0.85);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+    }
+
+    .security-note {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      font-size: 0.75rem;
+      color: #a7f3d0;
+      line-height: 1.45;
+    }
+
+    /* OWNER COMMAND CENTER */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--crimson));
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    .kpi-val { font-size: 1.7rem; font-weight: 900; color: var(--gold-light); }
+    .kpi-sub { font-size: 0.74rem; color: var(--emerald); margin-top: 4px; }
+
+    .owner-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 11px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.8px; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .badge-paid { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+    .badge-checked { background: rgba(6, 182, 212, 0.16); color: #67e8f9; border: 1px solid rgba(6,182,212,0.3); }
+    .badge-counter { background: rgba(245, 158, 11, 0.16); color: var(--gold-light); border: 1px solid rgba(245,158,11,0.3); }
+
+    .code-box {
+      background: #04050a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      overflow-x: auto;
+      white-space: pre;
+      margin-top: 8px;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal {
+      background: linear-gradient(180deg, #151a2d, #0a0d18);
+      border: 1px solid var(--border-gold);
+      border-radius: 22px;
+      max-width: 440px;
+      width: 100%;
+      padding: 26px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75);
+      text-align: center;
+    }
+    .ticket-pass {
+      margin: 16px 0;
+      background: #06080f;
+      border: 1px dashed var(--gold);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: left;
+      font-size: 0.86rem;
+      line-height: 1.65;
+    }
+    .qr-canvas {
+      display: block;
+      margin: 12px auto 4px;
+      border-radius: 10px;
+      border: 6px solid #fff;
+      background: #fff;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 95;
+      background: #0f172a;
+      border: 1px solid var(--gold);
+      color: var(--text);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+      opacity: 0;
+      transform: translateY(16px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .pin-gate {
+      max-width: 420px;
+      margin: 30px auto;
+      text-align: center;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+    @media (max-width: 820px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    /* ============================================================
+       ROYAL 3D VELVET-CURTAIN OPENING ENTRANCE SPLASH
+       ============================================================ */
+    #cinemaIntro {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #060408;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+    #cinemaIntro.hidden-intro {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .intro-backdrop {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(212, 175, 55, 0.16), transparent 46%),
+        url('./jai_hind_cinema_hero.png') center / cover no-repeat;
+      filter: blur(8px) brightness(0.32) saturate(1.1);
+      transform: scale(1.06);
+    }
+    .intro-curtain {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 52%;
+      z-index: 2;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          #2c040b 0px,
+          #4b0815 24px,
+          #1d0207 48px,
+          #5c0a19 72px,
+          #27030a 96px
+        );
+      box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.85), 0 0 60px rgba(0, 0, 0, 0.9);
+      transition: transform 1.25s cubic-bezier(0.77, 0, 0.175, 1);
+    }
+    .intro-curtain.left { left: 0; border-right: 2px solid rgba(212, 175, 55, 0.35); }
+    .intro-curtain.right { right: 0; border-left: 2px solid rgba(212, 175, 55, 0.35); }
+    #cinemaIntro.opening .intro-curtain.left { transform: translateX(-102%); }
+    #cinemaIntro.opening .intro-curtain.right { transform: translateX(102%); }
+
+    .intro-valance {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 54px;
+      z-index: 3;
+      background: linear-gradient(180deg, #1b0206, #4a0714 70%, #240308);
+      border-bottom: 3px solid var(--gold);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75);
+      transition: transform 0.9s cubic-bezier(0.77, 0, 0.175, 1);
+    }
+    #cinemaIntro.opening .intro-valance { transform: translateY(-100%); }
+
+    .intro-stage {
+      position: relative;
+      z-index: 4;
+      text-align: center;
+      padding: 28px 24px;
+      max-width: 560px;
+      perspective: 1000px;
+      transition: transform 0.7s ease, opacity 0.55s ease;
+    }
+    #cinemaIntro.opening .intro-stage {
+      transform: scale(1.18);
+      opacity: 0;
+    }
+    .intro-seal {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 22px;
+      border-radius: 26px;
+      background: linear-gradient(145deg, #f5df9c, #c59b27 52%, #7d5c10);
+      color: #09090b;
+      display: grid;
+      place-items: center;
+      font-size: 2.5rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      cursor: pointer;
+      box-shadow:
+        0 0 0 2px rgba(255, 232, 163, 0.45),
+        0 18px 50px rgba(0, 0, 0, 0.75),
+        0 0 42px rgba(212, 175, 55, 0.45);
+      animation: sealFloat 3.6s ease-in-out infinite;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .intro-seal:hover {
+      transform: scale(1.08) rotateY(10deg);
+      box-shadow:
+        0 0 0 3px rgba(255, 232, 163, 0.75),
+        0 22px 60px rgba(0, 0, 0, 0.85),
+        0 0 65px rgba(212, 175, 55, 0.7);
+    }
+    @keyframes sealFloat {
+      0%, 100% { transform: translateY(0) rotateY(-6deg) rotateX(4deg); }
+      50% { transform: translateY(-10px) rotateY(6deg) rotateX(-4deg); }
+    }
+    .intro-eyebrow {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(9, 9, 11, 0.68);
+      color: var(--gold-light);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      backdrop-filter: blur(8px);
+    }
+    .intro-title {
+      font-size: clamp(2rem, 6vw, 3.6rem);
+      font-weight: 900;
+      line-height: 1.04;
+      letter-spacing: 1.5px;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #fff1c1, #d4af37, #f5e2a8, #b88b1e);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: goldShift 6s linear infinite;
+      filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.85));
+    }
+    .intro-sub {
+      color: rgba(250, 248, 245, 0.78);
+      font-size: 0.92rem;
+      letter-spacing: 0.6px;
+      margin-bottom: 26px;
+    }
+    .intro-enter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 34px;
+      border-radius: 999px;
+      border: 1.5px solid #f5df9c;
+      background: linear-gradient(135deg, #f1d592, #d4af37 60%, #b0851e);
+      color: #09090b;
+      font-size: 0.98rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 12px 36px rgba(212, 175, 55, 0.42), 0 0 0 6px rgba(212, 175, 55, 0.12);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .intro-enter-btn:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 18px 46px rgba(212, 175, 55, 0.62), 0 0 0 8px rgba(212, 175, 55, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <!-- ROYAL VELVET-CURTAIN OPENING ENTRANCE -->
+  <div id="cinemaIntro" role="dialog" aria-label="Welcome to Jai Hind Cinema Hall">
+    <div class="intro-backdrop"></div>
+    <div class="intro-curtain left"></div>
+    <div class="intro-curtain right"></div>
+    <div class="intro-valance"></div>
+    <div class="intro-stage">
+      <div class="intro-seal" onclick="enterCinema()" title="Tap to Enter">JH</div>
+      <div class="intro-eyebrow">✨ 4K Laser • Dolby Atmos • Real 3D</div>
+      <h1 class="intro-title">JAI HIND<br />CINEMA HALL</h1>
+      <p class="intro-sub">Thana Chowk • Dehri-on-Sone, Rohtas, Bihar</p>
+      <button type="button" class="intro-enter-btn" onclick="enterCinema()">🎟️ Enter Cinema</button>
+    </div>
+  </div>
+  <header>
+    <a class="brand" href="#" id="brandLogoLink" onclick="handleBrandTap(); return false;">
+      <div class="brand-icon">JH</div>
+      <div class="brand-text">
+        <strong>JAI HIND CINEMA HALL</strong>
+        <span>Thana Chowk • Dehri-on-Sone, Bihar</span>
+      </div>
+    </a>
+    <div class="nav-tabs">
+      <button class="nav-btn active" id="tabMovies" onclick="switchTab('audience'); document.getElementById('moviesGrid').scrollIntoView({behavior:'smooth'});">🎬 Now Showing</button>
+      <button class="nav-btn" id="tabSeats" onclick="switchTab('audience'); document.getElementById('auditoriumSection').scrollIntoView({behavior:'smooth'});">🪑 Book 3D Seats</button>
+      <button class="nav-btn hidden" id="tabOwner" onclick="switchTab('owner')">👑 Owner Panel</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- AUDIENCE VIEW -->
+    <section id="audienceView">
+      <div class="hero">
+        <div>
+          <div class="pill"><span class="pulse-dot"></span> Jai Hind Cinema Hall • Thana Chowk, Dehri-on-Sone</div>
+          <h1>Book <span>Jai Hind Cinema Hall</span> in Live 3D.</h1>
+          <div class="hero-actions" style="margin-top:20px;">
+            <button class="btn btn-gold" onclick="document.getElementById('auditoriumSection').scrollIntoView({behavior:'smooth'})">🪑 Open 3D Seat Map</button>
+            <button class="btn btn-ghost" onclick="flyToSeatPreview()">🎥 Preview Recliner View</button>
+            <a class="btn btn-ghost" id="directionsBtn" href="https://www.google.com/maps/dir/?api=1&amp;destination=24.90094737830948,84.18497268193418" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">📍 Get Directions</a>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><strong id="heroAvailCount">40</strong><span>Live Available Seats</span></div>
+          <div class="hero-stat"><strong>4K + Dolby</strong><span>Screen Experience</span></div>
+          <div class="hero-stat"><strong>3D View</strong><span>Real Leather Seats</span></div>
+          <div class="hero-stat"><strong>Instant QR</strong><span>Paperless Gate Entry</span></div>
+        </div>
+      </div>
+
+      <div class="marquee-wrap">
+        <div class="marquee-track">
+          <span>🎬 NOW SHOWING AT JAI HIND CINEMA HALL</span>
+          <span>📍 THANA CHOWK • DEHRI-ON-SONE, BIHAR</span>
+          <span>✨ 4K LASER PROJECTION &amp; DOLBY ATMOS</span>
+          <span>👑 BOOK DIRECTLY • REAL 3D LEATHER SEAT VIEW</span>
+          <span>🍿 FRESH POPCORN &amp; COMBOS AVAILABLE AT CHECKOUT</span>
+          <span>🎬 NOW SHOWING AT JAI HIND CINEMA HALL</span>
+          <span>📍 THANA CHOWK • DEHRI-ON-SONE, BIHAR</span>
+          <span>✨ 4K LASER PROJECTION &amp; DOLBY ATMOS</span>
+          <span>👑 BOOK DIRECTLY • REAL 3D LEATHER SEAT VIEW</span>
+          <span>🍿 FRESH POPCORN &amp; COMBOS AVAILABLE AT CHECKOUT</span>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>1. Now Showing — Pick Movie &amp; Showtime</h2>
+        <small>Hover cards for 3D tilt • No third-party redirects</small>
+      </div>
+      <div class="movies-grid" id="moviesGrid"></div>
+
+      <div class="section-head" id="auditoriumSection">
+        <h2>2. Interactive 3D Auditorium</h2>
+        <small>Drag to rotate • Scroll to zoom • Click any seat to select &amp; preview view</small>
+      </div>
+
+      <div class="booking-grid">
+        <div class="panel">
+          <div class="canvas-wrap">
+            <div class="cam-controls">
+              <button class="cam-btn active" id="camOverview" onclick="setCameraMode('overview')">🎭 Hall Overview</button>
+              <button class="cam-btn" id="camBalcony" onclick="setCameraMode('balcony')">👑 Recliner Row</button>
+              <button class="cam-btn" id="camFront" onclick="setCameraMode('front')">🔥 Center Sweet Spot</button>
+              <button class="cam-btn" id="camScreen" onclick="setCameraMode('screen')">📽️ From Screen</button>
+              <button class="cam-btn" id="lightToggleBtn" onclick="toggleHouseLights()">💡 House Lights</button>
+            </div>
+            <canvas id="cinema3D"></canvas>
+            <div id="glbLoading" style="position:absolute;inset:0;display:grid;place-items:center;background:rgba(4,5,10,0.92);color:#fcd34d;font-weight:800;font-size:0.95rem;z-index:4;">Loading Real Blender 3D Auditorium...</div>
+            <div class="seat-hud">
+              <span id="hudShowInfo">Loading show...</span>
+              <span id="hudSelected">Selected: None</span>
+            </div>
+          </div>
+
+          <div class="legend-bar">
+            <div class="legend-items">
+              <span class="legend-item"><span class="swatch" style="background:#7f1d1d"></span> Available Leather (Silver ₹180 • Gold ₹250 • Recliner ₹380)</span>
+              <span class="legend-item"><span class="swatch" style="background:#10b981"></span> Selected</span>
+              <span class="legend-item"><span class="swatch" style="background:#e11d48"></span> Booked</span>
+            </div>
+            <span style="color:var(--gold-light);font-weight:700;">Click seat → Camera flies to seat view</span>
+          </div>
+
+          <div class="quick-seats">
+            <div style="font-size:0.74rem;color:var(--muted);text-align:center;margin-bottom:8px;">
+              Quick Tap Seat Selector (Synced live with 3D Hall above)
+            </div>
+            <div id="quickSeatGrid"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="font-size:1.12rem;font-weight:800;">3. Instant Ticket Checkout</h3>
+            <span class="badge badge-paid">Instant QR Pass</span>
+          </div>
+
+          <div class="summary-row"><span>Movie</span><strong id="sumMovie">—</strong></div>
+          <div class="summary-row"><span>Showtime</span><strong id="sumTime">—</strong></div>
+          <div class="summary-row"><span>Selected Seats</span><strong id="sumSeats">None</strong></div>
+          <div class="summary-row"><span>Seat Total</span><strong id="sumSub">₹0</strong></div>
+          <div class="summary-row"><span>Snacks &amp; Drinks</span><strong id="sumSnacks">₹0</strong></div>
+          <div class="summary-row"><span>Booking Charge</span><strong id="sumFee">₹0</strong></div>
+          <div class="summary-row total"><span>Total Payable</span><span id="sumTotal">₹0</span></div>
+
+          <div class="field">
+            <label>🍿 Add Snacks &amp; Combos (Optional)</label>
+            <div class="snack-grid" id="snackGrid"></div>
+          </div>
+
+          <div class="field">
+            <label for="custName">Audience Full Name</label>
+            <input type="text" id="custName" placeholder="e.g. Rohan Kumar" />
+          </div>
+          <div class="field">
+            <label for="custPhone">Mobile / WhatsApp Number</label>
+            <input type="tel" id="custPhone" placeholder="10-digit mobile number" maxlength="10" />
+          </div>
+          <div class="field">
+            <label for="payMethod">Payment Mode (Demo Gateway)</label>
+            <select id="payMethod">
+              <option value="UPI • GPay / PhonePe">UPI • GPay / PhonePe / Paytm</option>
+              <option value="Card • Visa / RuPay">Credit / Debit Card</option>
+              <option value="Net Banking">Net Banking</option>
+            </select>
+          </div>
+
+          <button class="btn btn-gold" style="width:100%;margin-top:16px;" id="payBtn" onclick="startPaymentFlow()" disabled>
+            🔒 Pay &amp; Confirm Ticket
+          </button>
+
+          <div class="security-note">
+            <strong>100% Secure Booking:</strong><br />
+            Instant digital QR pass delivered right on screen after payment. Show at gate for fast paperless entry.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OWNER COMMAND CENTER -->
+    <section id="ownerView" class="hidden">
+      <div id="ownerPinGate" class="panel pin-gate">
+        <div style="font-size:2.2rem;margin-bottom:8px;">🔐</div>
+        <h2 style="font-size:1.3rem;margin-bottom:6px;">Owner Command Center</h2>
+        <p style="color:var(--muted);font-size:0.86rem;margin-bottom:14px;">
+          Private portal for cinema hall owner to view revenue, verify QR tickets, export Excel register, and sync Google Sheets.
+        </p>
+        <div class="field">
+          <label for="ownerPinInput">Enter Private Owner PIN</label>
+          <input type="password" id="ownerPinInput" placeholder="••••" maxlength="6" onkeydown="if(event.key==='Enter') unlockOwner()" />
+        </div>
+        <button class="btn btn-gold" style="width:100%;margin-top:14px;" onclick="unlockOwner()">Unlock Owner Dashboard</button>
+      </div>
+
+      <div id="ownerDashboard" class="hidden">
+        <div class="section-head" style="margin-top:0;">
+          <div>
+            <h2>👑 Owner Command Center &amp; Register</h2>
+            <small>Every online payment auto-registers below • Export to Excel or connect live Google Sheets</small>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-gold btn-sm" onclick="exportExcelCSV()">📥 Download Excel (.CSV)</button>
+            <button class="btn btn-ghost btn-sm" onclick="blockOfflineSeatPrompt()">➕ Log Counter Cash Seat</button>
+            <button class="btn btn-ghost btn-sm" onclick="resetDemoData()">↺ Reset Demo</button>
+            <button class="btn btn-ghost btn-sm" onclick="lockOwner()">🔒 Lock</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Revenue Registered</div>
+            <div class="kpi-val" id="kpiRevenue">₹0</div>
+            <div class="kpi-sub">100% Direct to Owner</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Tickets Booked</div>
+            <div class="kpi-val" id="kpiTickets">0</div>
+            <div class="kpi-sub">Auto-logged in Register</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Seats Sold / Occupancy</div>
+            <div class="kpi-val" id="kpiSeats">0</div>
+            <div class="kpi-sub" id="kpiOcc">0% Current Show</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Gate Checked-In</div>
+            <div class="kpi-val" id="kpiChecked">0</div>
+            <div class="kpi-sub">Verified at Entry</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="owner-toolbar">
+            <strong>📋 Live Ticket Register (Owner Ledger)</strong>
+            <input type="text" id="ownerSearch" placeholder="Search ID, Name, Phone, Seat..." style="min-width:260px;max-width:320px;padding:8px 12px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--text);" oninput="renderOwner()" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticket ID</th>
+                  <th>Customer</th>
+                  <th>Movie &amp; Show</th>
+                  <th>Seats</th>
+                  <th>Amount</th>
+                  <th>Payment</th>
+                  <th>Sheet Sync</th>
+                  <th>Status</th>
+                  <th>Gate Action</th>
+                </tr>
+              </thead>
+              <tbody id="ownerTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <h3 style="font-size:1rem;font-weight:800;margin-bottom:6px;">📊 Live Google Sheet Auto-Sync</h3>
+            <p style="font-size:0.82rem;color:var(--muted);line-height:1.5;">
+              Paste your Google Apps Script Web App URL below. Every new ticket payment will automatically append a new row directly into the owner's Google Sheet.
+            </p>
+            <div class="field">
+              <label for="sheetWebhook">Google Apps Script Webhook URL</label>
+              <input type="url" id="sheetWebhook" placeholder="https://script.google.com/macros/s/.../exec" />
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button class="btn btn-gold btn-sm" onclick="saveWebhook()">Save Webhook</button>
+              <button class="btn btn-ghost btn-sm" onclick="toggleAppsScript()">View Sheet Script</button>
+            </div>
+            <div id="appsScriptBox" class="code-box hidden">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var d = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    new Date(), d.id, d.customer, d.phone,
+    d.movieTitle, d.showtime, d.seats.join(", "),
+    d.amount, d.method, d.checkedIn ? "CHECKED IN" : "REGISTERED"
+  ]);
+  return ContentService.createTextOutput("OK");
+}</div>
+          </div>
+
+          <div class="panel">
+            <h3 style="font-size:1rem;font-weight:800;margin-bottom:6px;">🛡️ Hall Revenue Breakdown</h3>
+            <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;">Live share by seat category across all registered shows.</p>
+            <div id="categoryBars"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer style="position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:0 22px 42px;">
+    <div class="panel" style="border-color:var(--border-gold);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px;">
+        <div>
+          <div style="font-size:1.1rem;font-weight:900;letter-spacing:0.6px;color:var(--gold-light);">🎬 Jai Hind Cinema Hall</div>
+          <div style="font-size:0.86rem;color:var(--muted);margin-top:4px;">
+            📍 Thana Chowk, Dehri-on-Sone, Rohtas, Bihar
+          </div>
+          <div style="font-size:0.74rem;color:var(--muted);margin-top:2px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">
+            GPS: 24.900947, 84.184973
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="btn btn-gold btn-sm" id="footerMapLink" href="https://www.google.com/maps/dir/?api=1&amp;destination=24.90094737830948,84.18497268193418" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">🗺️ Navigate in Google Maps</a>
+          <a class="btn btn-ghost btn-sm" href="#auditoriumSection" style="text-decoration:none;">🪑 Book Seats Now</a>
+        </div>
+      </div>
+      <div style="border-radius:14px;overflow:hidden;border:1px solid var(--border);height:260px;">
+        <iframe
+          title="Jai Hind Cinema Hall Location Map"
+          src="https://maps.google.com/maps?q=24.90094737830948,84.18497268193418&amp;z=17&amp;output=embed"
+          width="100%"
+          height="260"
+          style="border:0;display:block;"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+      </div>
+    </div>
+  </footer>
+
+  <!-- TICKET PASS MODAL -->
+  <div class="modal-backdrop hidden" id="ticketModal">
+    <div class="modal">
+      <div style="font-size:2.1rem;">🎟️</div>
+      <h2 style="font-weight:900;margin-top:4px;">Booking Confirmed!</h2>
+      <p style="color:var(--muted);font-size:0.84rem;margin-top:3px;">Your digital QR ticket pass is ready for gate entry</p>
+      <div class="ticket-pass" id="ticketReceipt"></div>
+      <canvas id="qrCanvas" class="qr-canvas" width="128" height="128"></canvas>
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:14px;">Show this QR / Ticket ID at Cinema Gate Entry</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-gold" style="flex:1;" onclick="closeTicketModal()">Done</button>
+        <button class="btn btn-ghost" style="flex:1;" onclick="window.print()">🖨️ Save / Print</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tooltip3D" class="tooltip-3d"></div>
+  <div id="toast" class="toast"></div>
+
+  <!-- IN-PAGE TRAILER PLAYER MODAL -->
+  <div class="modal-backdrop hidden" id="trailerModal" onclick="if(event.target===this) closeTrailerModal()">
+    <div class="modal trailer-modal-inner">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <h2 id="trailerTitle" style="font-size:1.15rem;font-weight:900;text-align:left;color:#fcd34d;">🎬 Official Trailer</h2>
+        <button class="btn btn-ghost btn-sm" onclick="closeTrailerModal()">✕ Close</button>
+      </div>
+      <div class="trailer-frame-wrap">
+        <iframe id="trailerIframe" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span style="font-size:0.78rem;color:var(--muted);">Watch directly inside Jai Hind Cinema Hall website</span>
+        <a id="trailerExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm" style="text-decoration:none;">Open on YouTube ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       DATA MODEL
+       ============================================================ */
+    const MOVIES = [
+      {
+        id: "m1",
+        title: "KING",
+        tag: "Bollywood • Action Thriller",
+        release: "Releasing 24 Dec 2026 • Hindi / Tamil / Telugu",
+        duration: "3h 17m",
+        screen: "Screen 1 • Dolby Atmos",
+        poster: "./posters/king_real.jpg",
+        gradient: "linear-gradient(155deg, #450a0a 0%, #991b1b 50%, #09060d 100%)",
+        screenColor: 0xf59e0b,
+        trailerEmbed: "https://www.youtube-nocookie.com/embed/ICA0FzFn1eE?autoplay=1&rel=0&modestbranding=1",
+        trailerSearchUrl: "https://www.youtube.com/watch?v=ICA0FzFn1eE",
+        times: ["11:15 AM", "2:45 PM", "6:30 PM", "9:45 PM"]
+      },
+      {
+        id: "m2",
+        title: "AVENGERS: DOOMSDAY",
+        tag: "Hollywood • Dr. Doom Event",
+        release: "In Theaters • Marvel Studios",
+        duration: "2h 48m",
+        screen: "Screen 1 • Laser 3D",
+        poster: "./posters/doomsday_real.jpg",
+        gradient: "radial-gradient(circle at 50% 34%, #10b981 0%, #065f46 28%, #052e16 58%, #020617 100%)",
+        screenColor: 0x10b981,
+        trailerEmbed: "https://www.youtube-nocookie.com/embed/Wb8Tq_HD4E8?autoplay=1&rel=0&modestbranding=1",
+        trailerSearchUrl: "https://www.youtube.com/watch?v=Wb8Tq_HD4E8",
+        times: ["12:15 PM", "4:00 PM", "7:45 PM"]
+      },
+      {
+        id: "m3",
+        title: "DUNE: PART THREE",
+        tag: "Hollywood • Sci-Fi IMAX",
+        release: "December 2026 • Warner Bros.",
+        duration: "2h 42m",
+        screen: "Screen 1 • Dolby Atmos",
+        poster: "./posters/dune3_real.jpg",
+        gradient: "radial-gradient(circle at 65% 24%, #fcd34d 0%, #b45309 32%, #451a03 68%, #09070b 100%)",
+        screenColor: 0xf59e0b,
+        trailerEmbed: "https://www.youtube-nocookie.com/embed/NdvqHc56lE0?autoplay=1&rel=0&modestbranding=1",
+        trailerSearchUrl: "https://www.youtube.com/watch?v=NdvqHc56lE0",
+        times: ["1:00 PM", "5:00 PM", "9:00 PM"]
+      },
+      {
+        id: "m4",
+        title: "VIOLENT NIGHT 2",
+        tag: "Hollywood • Action Comedy",
+        release: "Now Showing • Universal Pictures",
+        duration: "2h 04m",
+        screen: "Screen 1 • Dolby Atmos",
+        poster: "./posters/vn2_real.jpg",
+        gradient: "radial-gradient(circle at 35% 28%, #fb7185 0%, #9f1239 38%, #1e1b4b 75%, #05060b 100%)",
+        screenColor: 0xe11d48,
+        trailerEmbed: "https://www.youtube-nocookie.com/embed/pu0eo60zPQQ?autoplay=1&rel=0&modestbranding=1",
+        trailerSearchUrl: "https://www.youtube.com/watch?v=pu0eo60zPQQ",
+        times: ["11:45 AM", "3:15 PM", "8:30 PM"]
+      }
+    ];
+
+    const ROWS = [
+      { label: "A", count: 8, price: 180, tier: "Silver", z: -1.6, y: 0.08, color: 0x334155 },
+      { label: "B", count: 8, price: 180, tier: "Silver", z: -0.35, y: 0.32, color: 0x334155 },
+      { label: "C", count: 8, price: 250, tier: "Gold", z: 0.95, y: 0.60, color: 0x1d4ed8 },
+      { label: "D", count: 8, price: 250, tier: "Gold", z: 2.25, y: 0.90, color: 0x1d4ed8 },
+      { label: "E", count: 6, price: 380, tier: "Recliner", z: 3.7, y: 1.25, color: 0xb45309 }
+    ];
+
+    const STORAGE_KEY = "royal_cineplex_3d_bookings_v1";
+    const WEBHOOK_KEY = "royal_cineplex_sheet_webhook_v1";
+
+    let selectedMovie = MOVIES[0];
+    let selectedTime = MOVIES[0].times[2];
+    let selectedSeats = [];
+    let bookings = loadBookings();
+    let ownerUnlocked = false;
+    let sheetWebhookUrl = localStorage.getItem(WEBHOOK_KEY) || "";
+
+    function loadBookings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return [
+        {
+          id: "JHC-4821",
+          customer: "Aarav Singh",
+          phone: "9876501234",
+          movieId: "m1",
+          movieTitle: "KING",
+          showtime: "6:30 PM",
+          screen: "Screen 1 • Dolby Atmos",
+          seats: ["C4", "C5"],
+          amount: 520,
+          method: "UPI • GPay / PhonePe",
+          checkedIn: true,
+          synced: false,
+          source: "online",
+          createdAt: new Date().toLocaleTimeString()
+        },
+        {
+          id: "JHC-4825",
+          customer: "Priya Mehta",
+          phone: "9811223344",
+          movieId: "m1",
+          movieTitle: "KING",
+          showtime: "6:30 PM",
+          screen: "Screen 1 • Dolby Atmos",
+          seats: ["E3", "E4"],
+          amount: 780,
+          method: "Card • Visa / RuPay",
+          checkedIn: false,
+          synced: false,
+          source: "online",
+          createdAt: new Date().toLocaleTimeString()
+        }
+      ];
+    }
+
+    function saveBookings() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 3000);
+    }
+
+    function getBookedSeatsSet() {
+      const set = new Set();
+      bookings
+        .filter(b => b.movieId === selectedMovie.id && b.showtime === selectedTime)
+        .forEach(b => b.seats.forEach(s => set.add(s)));
+      return set;
+    }
+
+    function getRowMeta(code) {
+      return ROWS.find(r => r.label === code[0]) || ROWS[0];
+    }
+
+    /* ============================================================
+       THREE.JS BLENDER-GRADE PHOTOREALISTIC 3D AUDITORIUM ENGINE
+       ============================================================ */
+    let scene, camera, renderer, screenMat, screenLight, beamMesh, dustPoints;
+    let houseLightsOn = false;
+    let hemiLight, keySpot, ceilingLights = [], sconceLights = [], sideStripLights = [];
+    let seatMeshes = [];
+    let hoveredSeat = null;
+    const raycaster = new THREE.Raycaster();
+    const mouseNDC = new THREE.Vector2();
+
+    let camTargetPos = new THREE.Vector3(0, 4.15, 6.25);
+    let camTargetLook = new THREE.Vector3(0, 1.65, -2.8);
+    let currentLook = new THREE.Vector3(0, 1.65, -2.8);
+    let isDragging = false;
+    let dragStart = { x: 0, y: 0 };
+    let dragMoved = false;
+    let orbitTheta = 0;
+    let orbitPhi = 0.34;
+    let orbitRadius = 8.4;
+    let useOrbitDrag = false;
+
+    /* ---- Procedural PBR Textures (Zero external CORS) ---- */
+    function makeCarpetTextures() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#190c12";
+      ctx.fillRect(0, 0, 256, 256);
+
+      // Subtle diamond luxury cinema carpet motif
+      ctx.strokeStyle = "rgba(180, 120, 40, 0.16)";
+      ctx.lineWidth = 2;
+      for (let y = 0; y < 256; y += 32) {
+        for (let x = 0; x < 256; x += 32) {
+          ctx.beginPath();
+          ctx.moveTo(x + 16, y + 3);
+          ctx.lineTo(x + 29, y + 16);
+          ctx.lineTo(x + 16, y + 29);
+          ctx.lineTo(x + 3, y + 16);
+          ctx.closePath();
+          ctx.stroke();
+        }
+      }
+      // Fine fiber grain
+      for (let i = 0; i < 4200; i++) {
+        const px = Math.random() * 256;
+        const py = Math.random() * 256;
+        const v = Math.random() > 0.5 ? 255 : 0;
+        ctx.fillStyle = `rgba(${v},${v},${v},0.035)`;
+        ctx.fillRect(px, py, 2, 2);
+      }
+      const map = new THREE.CanvasTexture(c);
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(4, 4);
+      return map;
+    }
+
+    function makeAcousticWoodTextures() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#09080d";
+      ctx.fillRect(0, 0, 256, 256);
+
+      // Vertical walnut acoustic slats
+      for (let x = 0; x < 256; x += 16) {
+        const g = ctx.createLinearGradient(x, 0, x + 10, 0);
+        g.addColorStop(0, "#1c120d");
+        g.addColorStop(0.5, "#3a2519");
+        g.addColorStop(1, "#160e0a");
+        ctx.fillStyle = g;
+        ctx.fillRect(x, 0, 10, 256);
+        // Subtle wood grain streaks
+        ctx.fillStyle = "rgba(0,0,0,0.16)";
+        for (let s = 0; s < 5; s++) {
+          ctx.fillRect(x + Math.random() * 9, 0, 1, 256);
+        }
+      }
+      const b = document.createElement("canvas");
+      b.width = 256; b.height = 256;
+      const bctx = b.getContext("2d");
+      bctx.fillStyle = "#222";
+      bctx.fillRect(0, 0, 256, 256);
+      bctx.fillStyle = "#eee";
+      for (let x = 0; x < 256; x += 16) bctx.fillRect(x, 0, 10, 256);
+
+      const map = new THREE.CanvasTexture(c);
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(5, 2);
+      const bump = new THREE.CanvasTexture(b);
+      bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
+      bump.repeat.set(5, 2);
+      return { map, bump };
+    }
+
+    function makeVelvetBump() {
+      const c = document.createElement("canvas");
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#808080";
+      ctx.fillRect(0, 0, 128, 128);
+      for (let i = 0; i < 3600; i++) {
+        const val = 95 + Math.floor(Math.random() * 75);
+        ctx.fillStyle = `rgb(${val},${val},${val})`;
+        ctx.fillRect(Math.random() * 128, Math.random() * 128, 1.5, 1.5);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(2, 2);
+      return tex;
+    }
+
+    function makeCurtainTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      for (let x = 0; x < 256; x++) {
+        const fold = Math.sin((x / 256) * Math.PI * 12) * 0.5 + 0.5;
+        const r = Math.floor(42 + fold * 78);
+        const g = Math.floor(4 + fold * 10);
+        const b = Math.floor(10 + fold * 18);
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+        ctx.fillRect(x, 0, 1, 256);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function makeLabelPlate(text, bg, fg) {
+      const c = document.createElement("canvas");
+      c.width = 128; c.height = 64;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 128, 64);
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(4, 4, 120, 56);
+      ctx.fillStyle = fg;
+      ctx.font = "900 32px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, 64, 34);
+      const tex = new THREE.CanvasTexture(c);
+      tex.flipY = false;
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function init3D() {
+      const canvas = document.getElementById("cinema3D");
+      const wrap = canvas.parentElement;
+      const loaderEl = document.getElementById("glbLoading");
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x05040a);
+      scene.fog = new THREE.FogExp2(0x05040a, 0.022);
+
+      camera = new THREE.PerspectiveCamera(46, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
+      camTargetPos.set(2.35, 3.35, 5.65);
+      camTargetLook.set(0, 2.25, -4.6);
+      currentLook.copy(camTargetLook);
+      camera.position.copy(camTargetPos);
+
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+      const isMobile = window.matchMedia("(max-width: 768px)").matches;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2));
+      renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.shadowMap.enabled = !isMobile;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.28;
+
+      // ---- CINEMATIC LIGHTING RIG FOR REAL BLENDER GLB ----
+      hemiLight = new THREE.HemisphereLight(0xffe7c2, 0x261018, 0.85);
+      scene.add(hemiLight);
+
+      keySpot = new THREE.DirectionalLight(0xfff0dc, 1.35);
+      keySpot.position.set(2.5, 7.5, 5.5);
+      keySpot.castShadow = true;
+      keySpot.shadow.mapSize.set(1024, 1024);
+      scene.add(keySpot);
+
+      screenLight = new THREE.PointLight(selectedMovie.screenColor, 2.6, 26, 1.4);
+      screenLight.position.set(0, 2.9, -4.8);
+      scene.add(screenLight);
+
+      [[-4.8, 3.0, 2.2], [4.8, 3.0, 2.2], [-4.8, 2.9, -2.5], [4.8, 2.9, -2.5]].forEach(([x, y, z]) => {
+        const s = new THREE.PointLight(0xffbe6b, 0.75, 11, 2);
+        s.position.set(x, y, z);
+        scene.add(s);
+        sconceLights.push(s);
+      });
+
+      // Load REAL Blender 5.3.0 Auditorium Model (jai_hind_cinema_hall.glb) with live progress
+      const loader = new THREE.GLTFLoader();
+      const loadGLB = () => {
+        loaderEl.classList.remove("hidden");
+        loaderEl.innerHTML = '<div>Loading Real Blender 3D Auditorium... <span id="glbPct">0%</span></div>';
+        loader.load(
+          "./jai_hind_cinema_hall.glb",
+          gltf => {
+            const root = gltf.scene;
+            seatMeshes = [];
+
+            root.traverse(obj => {
+              if (!obj.isMesh) return;
+              obj.receiveShadow = !isMobile;
+
+              // Hook curved Blender cinema screen to dynamic Movie Texture!
+              if (obj.name === "Cinema_Screen") {
+                screenMat = new THREE.MeshBasicMaterial({ map: makeScreenTexture(selectedMovie), side: THREE.DoubleSide });
+                obj.material = screenMat;
+              }
+
+              // Collect ceiling bulbs for House Lights toggle
+              if (obj.name.startsWith("DownlightBulb")) {
+                ceilingLights.push(obj);
+              }
+
+              // Match every Blender sculpted Italian Nappa leather seat!
+              const m = obj.name.match(/^Seat_([A-E][1-8])_LeatherObj/i);
+              if (m) {
+                const code = m[1].toUpperCase();
+                const row = getRowMeta(code);
+                const clonedMat = obj.material.clone();
+                // Unified Royal Burgundy Leather color across all rows A–E
+                clonedMat.color.setHex(0x6b141a);
+                obj.material = clonedMat;
+                obj.castShadow = !isMobile;
+                obj.userData.seatCode = code;
+
+                const box = new THREE.Box3().setFromObject(obj);
+                const center = new THREE.Vector3();
+                box.getCenter(center);
+
+                seatMeshes.push({
+                  code,
+                  row,
+                  mesh: obj,
+                  group: { position: center },
+                  mat: clonedMat,
+                  baseColor: clonedMat.color.clone(),
+                  baseEmissive: clonedMat.emissive ? clonedMat.emissive.clone() : new THREE.Color(0x000000),
+                  cushion: obj,
+                  backrest: obj,
+                  headrest: obj
+                });
+              }
+            });
+
+            scene.add(root);
+            refreshSeatColors3D();
+            loaderEl.classList.add("hidden");
+            showToast("Real Blender 3D Auditorium ready! Click any leather seat.");
+          },
+          xhr => {
+            const pctEl = document.getElementById("glbPct");
+            if (pctEl && xhr.total) {
+              pctEl.textContent = `${Math.min(99, Math.round((xhr.loaded / xhr.total) * 100))}%`;
+            }
+          },
+          err => {
+            console.error(err);
+            loaderEl.innerHTML = `
+              <div style="text-align:center;padding:16px;">
+                <div style="margin-bottom:8px;">Slow connection — 3D Hall couldn't finish loading.</div>
+                <button class="btn btn-gold btn-sm" id="retryGlbBtn">↻ Retry 3D Hall</button>
+                <div style="font-size:0.75rem;color:#94a3b8;margin-top:8px;">You can still book any seat below using Quick Tap!</div>
+              </div>
+            `;
+            document.getElementById("retryGlbBtn").onclick = () => loadGLB();
+          }
+        );
+      };
+      loadGLB();
+
+      // Subtle floating projector dust motes inside the real hall
+      const dustCount = 110;
+      const dustPos = new Float32Array(dustCount * 3);
+      for (let i = 0; i < dustCount; i++) {
+        dustPos[i * 3] = (Math.random() - 0.5) * 9.0;
+        dustPos[i * 3 + 1] = 1.6 + Math.random() * 3.8;
+        dustPos[i * 3 + 2] = (Math.random() - 0.5) * 11.0;
+      }
+      const dustGeo = new THREE.BufferGeometry();
+      dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
+      dustPoints = new THREE.Points(
+        dustGeo,
+        new THREE.PointsMaterial({
+          color: 0xffdfa8,
+          size: 0.048,
+          transparent: true,
+          opacity: 0.36,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        })
+      );
+      scene.add(dustPoints);
+
+      // Pointer & Wheel Controls
+      canvas.addEventListener("pointerdown", e => {
+        isDragging = true;
+        dragMoved = false;
+        dragStart = { x: e.clientX, y: e.clientY };
+      });
+      window.addEventListener("pointerup", () => {
+        if (isDragging && !dragMoved && hoveredSeat) {
+          onSeatClick3D(hoveredSeat);
+        }
+        isDragging = false;
+      });
+      canvas.addEventListener("pointermove", e => {
+        const rect = canvas.getBoundingClientRect();
+        mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+        if (isDragging) {
+          const dx = e.clientX - dragStart.x;
+          const dy = e.clientY - dragStart.y;
+          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) dragMoved = true;
+          if (dragMoved) {
+            useOrbitDrag = true;
+            orbitTheta -= dx * 0.0065;
+            orbitPhi = Math.max(0.10, Math.min(0.95, orbitPhi + dy * 0.0055));
+            dragStart = { x: e.clientX, y: e.clientY };
+            updateOrbitTarget();
+          }
+        }
+        checkHover3D(e.clientX, e.clientY);
+      });
+      canvas.addEventListener("pointerleave", () => {
+        document.getElementById("tooltip3D").style.display = "none";
+        hoveredSeat = null;
+      });
+      canvas.addEventListener("wheel", e => {
+        e.preventDefault();
+        useOrbitDrag = true;
+        orbitRadius = Math.max(4.0, Math.min(10.5, orbitRadius + e.deltaY * 0.006));
+        updateOrbitTarget();
+      }, { passive: false });
+
+      // Android two-finger pinch-to-zoom for the 3D auditorium
+      let pinchStartDist = 0;
+      canvas.addEventListener("touchstart", e => {
+        if (e.touches.length === 2) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          pinchStartDist = Math.hypot(dx, dy);
+        }
+      }, { passive: true });
+      canvas.addEventListener("touchmove", e => {
+        if (e.touches.length === 2 && pinchStartDist > 0) {
+          e.preventDefault();
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          orbitRadius = Math.max(4.0, Math.min(10.5, orbitRadius - (dist - pinchStartDist) * 0.015));
+          pinchStartDist = dist;
+          useOrbitDrag = true;
+          updateOrbitTarget();
+        }
+      }, { passive: false });
+      canvas.addEventListener("touchend", () => { pinchStartDist = 0; }, { passive: true });
+
+      window.addEventListener("resize", () => {
+        const w = wrap.clientWidth, h = wrap.clientHeight;
+        if (w && h) {
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        }
+      });
+
+      animate3D();
+    }
+
+    function toggleHouseLights() {
+      houseLightsOn = !houseLightsOn;
+      const btn = document.getElementById("lightToggleBtn");
+      if (houseLightsOn) {
+        hemiLight.intensity = 1.65;
+        keySpot.intensity = 2.4;
+        renderer.toneMappingExposure = 1.55;
+        sconceLights.forEach(l => l.intensity = 1.45);
+        scene.fog.density = 0.008;
+        btn.classList.add("active");
+        btn.textContent = "🎬 Movie Mode";
+      } else {
+        hemiLight.intensity = 0.85;
+        keySpot.intensity = 1.35;
+        renderer.toneMappingExposure = 1.28;
+        sconceLights.forEach(l => l.intensity = 0.75);
+        scene.fog.density = 0.022;
+        btn.classList.remove("active");
+        btn.textContent = "💡 House Lights";
+      }
+    }
+
+    function makeScreenTexture(movie) {
+      const c = document.createElement("canvas");
+      c.width = 1024;
+      c.height = 512;
+      const ctx = c.getContext("2d");
+      const grad = ctx.createRadialGradient(512, 230, 40, 512, 256, 560);
+      if (movie.id === "m1") {
+        grad.addColorStop(0, "#f59e0b");
+        grad.addColorStop(0.45, "#991b1b");
+        grad.addColorStop(1, "#09060d");
+      } else if (movie.id === "m2") {
+        grad.addColorStop(0, "#22d3ee");
+        grad.addColorStop(0.45, "#4c1d95");
+        grad.addColorStop(1, "#050712");
+      } else {
+        grad.addColorStop(0, "#10b981");
+        grad.addColorStop(0.5, "#0f172a");
+        grad.addColorStop(1, "#450a0a");
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1024, 512);
+
+      // Dramatic cinematic light flare stripes
+      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      ctx.fillRect(0, 210, 1024, 92);
+
+      // Widescreen letterbox bars
+      ctx.fillStyle = "rgba(0,0,0,0.65)";
+      ctx.fillRect(0, 0, 1024, 48);
+      ctx.fillRect(0, 464, 1024, 48);
+
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "bold 24px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("JAI HIND CINEMA HALL  •  DEHRI-ON-SONE  •  4K DOLBY ATMOS", 512, 165);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.shadowColor = "rgba(0,0,0,0.85)";
+      ctx.shadowBlur = 24;
+      ctx.font = "900 84px sans-serif";
+      ctx.fillText(movie.title, 512, 282);
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.font = "bold 30px sans-serif";
+      ctx.fillText(`${movie.tag}   |   SHOWTIME: ${selectedTime}`, 512, 365);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.flipY = false;
+      tex.encoding = THREE.sRGBEncoding;
+
+      // Paint the movie's REAL official poster/thumbnail onto the curved 3D screen!
+      const drawPosterToCanvas = (img) => {
+        ctx.clearRect(0, 0, 1024, 512);
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        const canvasAspect = 1024 / 512;
+        const imgAspect = iw / Math.max(1, ih);
+
+        // 1. Ambient blurred cover background (eliminates black bars for vertical posters)
+        const coverScale = Math.max(1024 / iw, 512 / ih);
+        const cw = iw * coverScale, ch = ih * coverScale;
+        ctx.save();
+        ctx.filter = "blur(18px) brightness(0.45)";
+        ctx.drawImage(img, (1024 - cw) / 2, (512 - ch) / 2, cw, ch);
+        ctx.restore();
+
+        // 2. Crisp real poster: cover if landscape, contain if vertical portrait
+        if (imgAspect >= 1.2) {
+          const s = Math.max(1024 / iw, 512 / ih);
+          const dw = iw * s, dh = ih * s;
+          ctx.drawImage(img, (1024 - dw) / 2, (512 - dh) / 2, dw, dh);
+        } else {
+          const s = Math.min(1024 / iw, (512 - 18) / ih);
+          const dw = iw * s, dh = ih * s;
+          ctx.save();
+          ctx.shadowColor = "rgba(0,0,0,0.85)";
+          ctx.shadowBlur = 32;
+          ctx.drawImage(img, (1024 - dw) / 2, (512 - dh) / 2, dw, dh);
+          ctx.restore();
+        }
+
+        // 3. Subtle bottom showtime pill
+        const shade = ctx.createLinearGradient(0, 420, 0, 512);
+        shade.addColorStop(0, "rgba(0,0,0,0)");
+        shade.addColorStop(1, "rgba(5,4,10,0.78)");
+        ctx.fillStyle = shade;
+        ctx.fillRect(0, 420, 1024, 92);
+
+        ctx.fillStyle = "#fde68a";
+        ctx.font = "bold 24px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`JAI HIND CINEMA HALL  •  ${movie.title}  •  SHOWTIME: ${selectedTime}`, 512, 482);
+
+        tex.needsUpdate = true;
+      };
+
+      if (movie.poster) {
+        window._posterImgCache = window._posterImgCache || {};
+        const cached = window._posterImgCache[movie.poster];
+        if (cached && cached.complete && cached.naturalWidth > 0) {
+          drawPosterToCanvas(cached);
+        } else {
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => {
+            window._posterImgCache[movie.poster] = img;
+            drawPosterToCanvas(img);
+          };
+          img.src = movie.poster;
+        }
+      }
+
+      return tex;
+    }
+
+    function buildSeats3D(velvetBump, brassMat, darkMetalMat) {
+      seatMeshes.forEach(s => scene.remove(s.group));
+      seatMeshes = [];
+
+      ROWS.forEach(row => {
+        const isRecliner = row.tier === "Recliner";
+        const spacing = isRecliner ? 1.38 : 1.02;
+        const startX = -((row.count - 1) * spacing) / 2;
+
+        for (let i = 0; i < row.count; i++) {
+          const code = `${row.label}${i + 1}`;
+          const group = new THREE.Group();
+          const x = startX + i * spacing;
+          // Gentle amphitheater arc curve for realism
+          const curveZ = -Math.pow(Math.abs(x) / 5.2, 2) * 0.28;
+          group.position.set(x, row.y, row.z + curveZ);
+          group.rotation.y = x * -0.025;
+
+          const mat = new THREE.MeshStandardMaterial({
+            color: row.color,
+            bumpMap: velvetBump,
+            bumpScale: 0.03,
+            roughness: isRecliner ? 0.42 : 0.72,
+            metalness: isRecliner ? 0.14 : 0.05
+          });
+
+          const seatW = isRecliner ? 0.86 : 0.66;
+
+          // Floor pedestal stand
+          const pedestal = new THREE.Mesh(new THREE.BoxGeometry(seatW * 0.52, 0.22, 0.34), darkMetalMat);
+          pedestal.position.set(0, 0.11, 0.04);
+          pedestal.castShadow = true;
+          pedestal.receiveShadow = true;
+          group.add(pedestal);
+
+          // Plush seat cushion
+          const cushion = new THREE.Mesh(new THREE.BoxGeometry(seatW, 0.18, 0.58), mat);
+          cushion.position.set(0, 0.26, -0.02);
+          cushion.castShadow = true;
+          cushion.receiveShadow = true;
+          cushion.userData.seatCode = code;
+          group.add(cushion);
+
+          // Recliner leg ottoman
+          if (isRecliner) {
+            const ottoman = new THREE.Mesh(new THREE.BoxGeometry(seatW - 0.06, 0.11, 0.26), mat);
+            ottoman.position.set(0, 0.22, -0.4);
+            ottoman.rotation.x = 0.26;
+            ottoman.castShadow = true;
+            ottoman.userData.seatCode = code;
+            group.add(ottoman);
+          }
+
+          // Sculpted backrest + bolster wings
+          const backH = isRecliner ? 0.78 : 0.64;
+          const backrest = new THREE.Mesh(new THREE.BoxGeometry(seatW, backH, 0.16), mat);
+          backrest.position.set(0, 0.62, 0.24);
+          backrest.rotation.x = isRecliner ? -0.22 : -0.1;
+          backrest.castShadow = true;
+          backrest.receiveShadow = true;
+          backrest.userData.seatCode = code;
+          group.add(backrest);
+
+          // Contoured headrest pillow
+          const headrest = new THREE.Mesh(
+            new THREE.BoxGeometry(seatW * 0.72, 0.19, 0.14),
+            mat
+          );
+          headrest.position.set(0, 0.62 + backH / 2 + 0.04, 0.29);
+          headrest.rotation.x = isRecliner ? -0.24 : -0.12;
+          headrest.castShadow = true;
+          headrest.userData.seatCode = code;
+          group.add(headrest);
+
+          // Leather/walnut armrests + metallic cup-holder rings
+          [-seatW / 2 - 0.055, seatW / 2 + 0.055].forEach(ax => {
+            const arm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.12, 0.56), darkMetalMat);
+            arm.position.set(ax, 0.44, -0.02);
+            arm.castShadow = true;
+            group.add(arm);
+
+            const armPost = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.34, 0.42), darkMetalMat);
+            armPost.position.set(ax, 0.24, 0.02);
+            group.add(armPost);
+
+            const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.03, 0.04, 12), brassMat);
+            cup.position.set(ax, 0.51, -0.22);
+            group.add(cup);
+          });
+
+          scene.add(group);
+          seatMeshes.push({ code, row, group, mat, cushion, backrest, headrest });
+        }
+      });
+      refreshSeatColors3D();
+    }
+
+    function refreshSeatColors3D() {
+      const bookedSet = getBookedSeatsSet();
+      seatMeshes.forEach(s => {
+        if (bookedSet.has(s.code)) {
+          s.mat.color.setHex(0xe11d48);
+          if (s.mat.emissive) s.mat.emissive.setHex(0x4c0519);
+        } else if (selectedSeats.includes(s.code)) {
+          s.mat.color.setHex(0x10b981);
+          if (s.mat.emissive) s.mat.emissive.setHex(0x064e3b);
+        } else {
+          if (s.baseColor) s.mat.color.copy(s.baseColor);
+          else s.mat.color.setHex(s.row.color);
+          if (s.mat.emissive) {
+            if (s.baseEmissive) s.mat.emissive.copy(s.baseEmissive);
+            else s.mat.emissive.setHex(0x000000);
+          }
+        }
+      });
+    }
+
+    function updateOrbitTarget() {
+      camTargetLook.set(0, 1.65, -2.2);
+      const nx = Math.sin(orbitTheta) * Math.cos(orbitPhi) * orbitRadius;
+      const ny = Math.sin(orbitPhi) * orbitRadius + 1.15;
+      const nz = Math.cos(orbitTheta) * Math.cos(orbitPhi) * orbitRadius;
+      // Keep camera strictly inside auditorium walls, floor & ceiling
+      camTargetPos.set(
+        Math.max(-5.35, Math.min(5.35, nx)),
+        Math.max(1.15, Math.min(5.25, ny)),
+        Math.max(-5.3, Math.min(6.75, nz))
+      );
+    }
+
+    function checkHover3D(clientX, clientY) {
+      if (!seatMeshes.length) return;
+      raycaster.setFromCamera(mouseNDC, camera);
+      const targets = seatMeshes.flatMap(s => [s.cushion, s.backrest, s.headrest]);
+      const hits = raycaster.intersectObjects(targets, false);
+      const tip = document.getElementById("tooltip3D");
+
+      if (hits.length) {
+        const code = hits[0].object.userData.seatCode;
+        const meta = seatMeshes.find(s => s.code === code);
+        hoveredSeat = meta;
+        const booked = getBookedSeatsSet().has(code);
+        tip.style.display = "block";
+        tip.style.left = (clientX + 14) + "px";
+        tip.style.top = (clientY - 12) + "px";
+        tip.innerHTML = `<strong>Seat ${code}</strong> (${meta.row.tier}) • ₹${meta.row.price} — ${
+          booked ? '<span style="color:#fb7185">BOOKED</span>' : selectedSeats.includes(code) ? '<span style="color:#34d399">SELECTED</span>' : '<span style="color:#fde68a">Click to Select</span>'
+        }`;
+        document.getElementById("cinema3D").style.cursor = booked ? "not-allowed" : "pointer";
+      } else {
+        hoveredSeat = null;
+        tip.style.display = "none";
+        document.getElementById("cinema3D").style.cursor = isDragging ? "grabbing" : "grab";
+      }
+    }
+
+    function onSeatClick3D(meta) {
+      const bookedSet = getBookedSeatsSet();
+      if (bookedSet.has(meta.code)) {
+        showToast(`Seat ${meta.code} is already booked.`);
+        return;
+      }
+      toggleSeat(meta.code);
+      useOrbitDrag = false;
+      const p = meta.group.position;
+      camTargetPos.set(p.x * 0.92, p.y + 1.28, p.z + 1.25);
+      camTargetLook.set(0, 2.75, -6.2);
+      setActiveCamBtn("");
+    }
+
+    function setCameraMode(mode) {
+      useOrbitDrag = false;
+      setActiveCamBtn(mode);
+      if (mode === "overview") {
+        orbitTheta = 0.28; orbitPhi = 0.30; orbitRadius = 7.4;
+        camTargetPos.set(2.35, 3.35, 5.65);
+        camTargetLook.set(0, 2.25, -4.6);
+      } else if (mode === "balcony") {
+        camTargetPos.set(0, 2.7, 5.05);
+        camTargetLook.set(0, 2.65, -6.2);
+      } else if (mode === "front") {
+        camTargetPos.set(0, 1.9, 2.05);
+        camTargetLook.set(0, 2.75, -6.2);
+      } else if (mode === "screen") {
+        camTargetPos.set(0, 3.1, -4.8);
+        camTargetLook.set(0, 1.35, 3.6);
+      }
+    }
+
+    function flyToSeatPreview() {
+      document.getElementById("auditoriumSection").scrollIntoView({ behavior: "smooth" });
+      setTimeout(() => setCameraMode("balcony"), 350);
+    }
+
+    function setActiveCamBtn(mode) {
+      const map = { overview: "camOverview", balcony: "camBalcony", front: "camFront", screen: "camScreen" };
+      Object.values(map).forEach(id => document.getElementById(id).classList.remove("active"));
+      if (map[mode]) document.getElementById(map[mode]).classList.add("active");
+    }
+
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      camera.position.lerp(camTargetPos, 0.08);
+      currentLook.lerp(camTargetLook, 0.08);
+      camera.lookAt(currentLook);
+      if (screenLight) {
+        screenLight.intensity = (houseLightsOn ? 2.1 : 3.2) + Math.sin(Date.now() * 0.002) * 0.4;
+      }
+      if (dustPoints) {
+        dustPoints.rotation.y += 0.00045;
+      }
+      renderer.render(scene, camera);
+    }
+
+    /* ============================================================
+       REAL BLENDER 5.3 GLB MODEL VIEWER (jai_hind_cinema_hall.glb)
+       ============================================================ */
+    let glbActive = false;
+    let glbInited = false;
+    let glbScene, glbCam, glbRenderer, glbTheta = 0.28, glbPhi = 0.14, glbRad = 7.4;
+    let glbDrag = false, glbLast = { x: 0, y: 0 };
+
+    function toggleBlenderGLB() {
+      glbActive = !glbActive;
+      const btn = document.getElementById("glbToggleBtn");
+      const cMain = document.getElementById("cinema3D");
+      const cGLB = document.getElementById("blenderGLB");
+      const tip = document.getElementById("tooltip3D");
+      tip.style.display = "none";
+
+      if (glbActive) {
+        cMain.classList.add("hidden");
+        cGLB.classList.remove("hidden");
+        btn.classList.add("active");
+        btn.textContent = "🪑 Seat Booking View";
+        document.getElementById("hudShowInfo").textContent = "Blender 5.3 Real 3D Model • Drag to Look • Scroll to Zoom";
+        if (!glbInited) initBlenderGLB();
+      } else {
+        cGLB.classList.add("hidden");
+        cMain.classList.remove("hidden");
+        btn.classList.remove("active");
+        btn.textContent = "🏛️ Real Blender 3D";
+        renderQuickSeats();
+      }
+    }
+
+    function initBlenderGLB() {
+      glbInited = true;
+      const canvas = document.getElementById("blenderGLB");
+      const wrap = canvas.parentElement;
+      const loaderEl = document.getElementById("glbLoading");
+      loaderEl.classList.remove("hidden");
+
+      glbScene = new THREE.Scene();
+      glbScene.background = new THREE.Color(0x06040a);
+
+      glbCam = new THREE.PerspectiveCamera(46, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
+      glbRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+      glbRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      glbRenderer.setSize(wrap.clientWidth, wrap.clientHeight);
+      glbRenderer.outputEncoding = THREE.sRGBEncoding;
+      glbRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+      glbRenderer.toneMappingExposure = 1.35;
+
+      glbScene.add(new THREE.HemisphereLight(0xffe7c2, 0x261018, 1.0));
+      const key = new THREE.DirectionalLight(0xffebd2, 1.8);
+      key.position.set(2, 7, 6);
+      glbScene.add(key);
+      const scrGlow = new THREE.PointLight(0xffa94d, 2.4, 24);
+      scrGlow.position.set(0, 2.8, -5.0);
+      glbScene.add(scrGlow);
+      const rim = new THREE.PointLight(0xffd28a, 1.2, 20);
+      rim.position.set(-4.5, 3.0, 2.5);
+      glbScene.add(rim);
+
+      const updateGLBCam = () => {
+        // Blender exports Y-up into glTF: screen sits at -Z, rear seats at +Z
+        glbCam.position.set(
+          Math.max(-5.2, Math.min(5.2, Math.sin(glbTheta) * glbRad)),
+          Math.max(1.5, Math.min(4.8, 2.85 + Math.sin(glbPhi) * 3.0)),
+          Math.max(-4.5, Math.min(6.4, Math.cos(glbTheta) * glbRad - 0.8))
+        );
+        glbCam.lookAt(0, 2.25, -4.5);
+      };
+      updateGLBCam();
+
+      canvas.addEventListener("pointerdown", e => {
+        glbDrag = true;
+        glbLast = { x: e.clientX, y: e.clientY };
+        canvas.style.cursor = "grabbing";
+      });
+      window.addEventListener("pointerup", () => {
+        glbDrag = false;
+        canvas.style.cursor = "grab";
+      });
+      canvas.addEventListener("pointermove", e => {
+        if (!glbDrag || !glbActive) return;
+        glbTheta -= (e.clientX - glbLast.x) * 0.006;
+        glbPhi = Math.max(-0.35, Math.min(0.65, glbPhi + (e.clientY - glbLast.y) * 0.005));
+        glbTheta = Math.max(-0.85, Math.min(0.85, glbTheta));
+        glbLast = { x: e.clientX, y: e.clientY };
+        updateGLBCam();
+      });
+      canvas.addEventListener("wheel", e => {
+        if (!glbActive) return;
+        e.preventDefault();
+        glbRad = Math.max(3.6, Math.min(7.8, glbRad + e.deltaY * 0.006));
+        updateGLBCam();
+      }, { passive: false });
+
+      // Android two-finger pinch-to-zoom for the 3D auditorium
+      let pinchStartDist = 0;
+      canvas.addEventListener("touchstart", e => {
+        if (e.touches.length === 2) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          pinchStartDist = Math.hypot(dx, dy);
+        }
+      }, { passive: true });
+      canvas.addEventListener("touchmove", e => {
+        if (e.touches.length === 2 && pinchStartDist > 0) {
+          e.preventDefault();
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          orbitRadius = Math.max(4.0, Math.min(10.5, orbitRadius - (dist - pinchStartDist) * 0.015));
+          pinchStartDist = dist;
+          useOrbitDrag = true;
+          updateOrbitTarget();
+        }
+      }, { passive: false });
+      canvas.addEventListener("touchend", () => { pinchStartDist = 0; }, { passive: true });
+
+      window.addEventListener("resize", () => {
+        const w = wrap.clientWidth, h = wrap.clientHeight;
+        if (w && h && glbRenderer) {
+          glbCam.aspect = w / h;
+          glbCam.updateProjectionMatrix();
+          glbRenderer.setSize(w, h);
+        }
+      });
+
+      const loader = new THREE.GLTFLoader();
+      loader.load(
+        "./jai_hind_cinema_hall.glb",
+        gltf => {
+          glbScene.add(gltf.scene);
+          loaderEl.classList.add("hidden");
+          showToast("Real Blender 3D Hall loaded!");
+        },
+        undefined,
+        err => {
+          loaderEl.textContent = "Could not load jai_hind_cinema_hall.glb — check server.";
+          console.error(err);
+        }
+      );
+
+      (function loopGLB() {
+        requestAnimationFrame(loopGLB);
+        if (glbActive && glbRenderer) glbRenderer.render(glbScene, glbCam);
+      })();
+    }
+
+    /* ============================================================
+       UI RENDERING
+       ============================================================ */
+    function openTrailerModal(movie) {
+      document.getElementById("trailerTitle").textContent = `🎬 ${movie.title} — Official Trailer`;
+      document.getElementById("trailerIframe").src = movie.trailerEmbed;
+      document.getElementById("trailerExternalLink").href = movie.trailerSearchUrl;
+      document.getElementById("trailerModal").classList.remove("hidden");
+    }
+
+    function closeTrailerModal() {
+      document.getElementById("trailerIframe").src = "";
+      document.getElementById("trailerModal").classList.add("hidden");
+    }
+
+    function renderMovies() {
+      const grid = document.getElementById("moviesGrid");
+      grid.innerHTML = "";
+      MOVIES.forEach(movie => {
+        const card = document.createElement("div");
+        card.className = "movie-card" + (movie.id === selectedMovie.id ? " selected" : "");
+        const bgStyle = movie.poster
+          ? `background: linear-gradient(180deg, rgba(5,6,11,0.18) 0%, rgba(5,6,11,0.88) 100%), url('${movie.poster}') center top / cover no-repeat;`
+          : `background: ${movie.gradient};`;
+
+        card.innerHTML = `
+          <div class="poster-banner" style="${bgStyle}">
+            <span class="poster-badge">${movie.tag}</span>
+            <button type="button" class="play-trailer-btn" title="Watch Trailer">▶</button>
+            <div class="poster-bottom">
+              <div class="poster-title">${movie.title}</div>
+              <div class="poster-release">${movie.release || movie.duration}</div>
+            </div>
+          </div>
+          <div class="movie-meta">${movie.duration} • ${movie.screen}</div>
+          <div class="showtimes"></div>
+          <div class="movie-actions">
+            <button type="button" class="btn btn-ghost btn-sm trailer-inline-btn" style="flex:1;">▶ Watch Trailer</button>
+            <button type="button" class="btn btn-gold btn-sm book-inline-btn" style="flex:1;">🪑 Book Seats</button>
+          </div>
+        `;
+        const st = card.querySelector(".showtimes");
+        movie.times.forEach(t => {
+          const btn = document.createElement("button");
+          btn.className = "time-chip" + (movie.id === selectedMovie.id && t === selectedTime ? " active" : "");
+          btn.textContent = t;
+          btn.onclick = e => {
+            e.stopPropagation();
+            selectShow(movie, t);
+          };
+          st.appendChild(btn);
+        });
+
+        card.querySelector(".play-trailer-btn").onclick = e => {
+          e.stopPropagation();
+          openTrailerModal(movie);
+        };
+        card.querySelector(".trailer-inline-btn").onclick = e => {
+          e.stopPropagation();
+          openTrailerModal(movie);
+        };
+        card.querySelector(".book-inline-btn").onclick = e => {
+          e.stopPropagation();
+          selectShow(movie, movie.times[0]);
+          document.getElementById("auditoriumSection").scrollIntoView({ behavior: "smooth" });
+        };
+
+        card.onclick = () => selectShow(movie, movie.times[0]);
+
+        // Interactive 3D Card Tilt Effect
+        card.addEventListener("mousemove", e => {
+          const r = card.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width - 0.5;
+          const py = (e.clientY - r.top) / r.height - 0.5;
+          card.style.animation = "none";
+          card.style.transform = `rotateY(${px * 13}deg) rotateX(${-py * 13}deg) translateY(-6px)`;
+        });
+        card.addEventListener("mouseleave", () => {
+          card.style.transform = "";
+          card.style.animation = "";
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function selectShow(movie, time) {
+      selectedMovie = movie;
+      selectedTime = time;
+      selectedSeats = [];
+      if (screenMat) {
+        screenMat.map = makeScreenTexture(movie);
+        screenMat.needsUpdate = true;
+      }
+      if (screenLight) screenLight.color.setHex(movie.screenColor);
+      if (beamMesh) beamMesh.material.color.setHex(movie.screenColor);
+      renderAll();
+    }
+
+    function toggleSeat(code) {
+      if (getBookedSeatsSet().has(code)) return;
+      if (selectedSeats.includes(code)) {
+        selectedSeats = selectedSeats.filter(s => s !== code);
+      } else {
+        selectedSeats.push(code);
+      }
+      renderQuickSeats();
+      renderSummary();
+      refreshSeatColors3D();
+    }
+
+    function renderQuickSeats() {
+      const wrap = document.getElementById("quickSeatGrid");
+      const bookedSet = getBookedSeatsSet();
+      wrap.innerHTML = "";
+      ROWS.forEach(row => {
+        const div = document.createElement("div");
+        div.className = "quick-row";
+        const lbl = document.createElement("span");
+        lbl.className = "q-label";
+        lbl.textContent = row.label;
+        div.appendChild(lbl);
+        for (let i = 1; i <= row.count; i++) {
+          const code = `${row.label}${i}`;
+          const btn = document.createElement("button");
+          btn.className = "q-seat" + (row.tier === "Recliner" ? " recliner" : "");
+          if (bookedSet.has(code)) {
+            btn.classList.add("booked");
+            btn.disabled = true;
+          } else if (selectedSeats.includes(code)) {
+            btn.classList.add("selected");
+          }
+          btn.textContent = code;
+          btn.onclick = () => {
+            toggleSeat(code);
+            const meta = seatMeshes.find(s => s.code === code);
+            if (meta && selectedSeats.includes(code)) {
+              const p = meta.group.position;
+              camTargetPos.set(p.x * 0.9, p.y + 1.25, p.z + 1.35);
+              camTargetLook.set(0, 2.55, -6.0);
+              setActiveCamBtn("");
+            }
+          };
+          div.appendChild(btn);
+        }
+        wrap.appendChild(div);
+      });
+
+      const totalSeats = ROWS.reduce((a, r) => a + r.count, 0);
+      const avail = totalSeats - bookedSet.size;
+      document.getElementById("heroAvailCount").textContent = avail;
+      document.getElementById("hudShowInfo").textContent = `${selectedMovie.title} • ${selectedTime} • ${avail}/${totalSeats} free`;
+    }
+
+    const SNACKS = [
+      { id: "pop", name: "🍿 Butter Popcorn (Large)", price: 150 },
+      { id: "combo", name: "🥤 Popcorn + Cold Drink Combo", price: 220 },
+      { id: "nachos", name: "🧀 Cheese Nachos + Salsa", price: 180 }
+    ];
+    let selectedSnacks = [];
+
+    function renderSnacks() {
+      const wrap = document.getElementById("snackGrid");
+      if (!wrap) return;
+      wrap.innerHTML = "";
+      SNACKS.forEach(s => {
+        const active = selectedSnacks.includes(s.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "snack-chip" + (active ? " active" : "");
+        btn.innerHTML = `<span>${active ? "✔ " : ""}${s.name}</span><strong>₹${s.price}</strong>`;
+        btn.onclick = () => {
+          if (active) selectedSnacks = selectedSnacks.filter(x => x !== s.id);
+          else selectedSnacks.push(s.id);
+          renderSnacks();
+          renderSummary();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function getSnacksTotal() {
+      return selectedSnacks.reduce((acc, id) => {
+        const s = SNACKS.find(x => x.id === id);
+        return acc + (s ? s.price : 0);
+      }, 0);
+    }
+
+    function renderSummary() {
+      const sorted = [...selectedSeats].sort();
+      document.getElementById("sumMovie").textContent = selectedMovie.title;
+      document.getElementById("sumTime").textContent = `${selectedTime} (${selectedMovie.screen.split("•")[0].trim()})`;
+      document.getElementById("sumSeats").textContent = sorted.length ? sorted.join(", ") : "None";
+      document.getElementById("hudSelected").textContent = `Selected: ${sorted.length ? sorted.join(", ") : "None"}`;
+      const sub = sorted.reduce((acc, s) => acc + getRowMeta(s).price, 0);
+      const snacksTotal = getSnacksTotal();
+      const fee = sorted.length * 10;
+      document.getElementById("sumSub").textContent = `₹${sub}`;
+      const snEl = document.getElementById("sumSnacks");
+      if (snEl) snEl.textContent = `₹${snacksTotal}`;
+      document.getElementById("sumFee").textContent = `₹${fee}`;
+      document.getElementById("sumTotal").textContent = `₹${sub + snacksTotal + fee}`;
+      document.getElementById("payBtn").disabled = sorted.length === 0;
+    }
+
+    /* ============================================================
+       PAYMENT, QR PASS & AUTO GOOGLE SHEET SYNC
+       ============================================================ */
+    async function startPaymentFlow() {
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const method = document.getElementById("payMethod").value;
+
+      if (!name) return showToast("Please enter Audience Full Name");
+      if (!/^\d{10}$/.test(phone)) return showToast("Enter a valid 10-digit mobile number");
+
+      const btn = document.getElementById("payBtn");
+      btn.disabled = true;
+      btn.textContent = "Processing Secure Payment...";
+
+      await new Promise(r => setTimeout(r, 900));
+
+      const sorted = [...selectedSeats].sort();
+      const sub = sorted.reduce((acc, s) => acc + getRowMeta(s).price, 0);
+      const snacksTotal = getSnacksTotal();
+      const snackNames = selectedSnacks.map(id => SNACKS.find(s => s.id === id)?.name).filter(Boolean).join(", ");
+      const total = sub + snacksTotal + sorted.length * 10;
+
+      const ticket = {
+        id: "JHC-" + Math.floor(1000 + Math.random() * 9000),
+        customer: name,
+        phone,
+        movieId: selectedMovie.id,
+        movieTitle: selectedMovie.title,
+        showtime: selectedTime,
+        screen: selectedMovie.screen,
+        seats: sorted,
+        snacks: snackNames || "None",
+        amount: total,
+        method,
+        checkedIn: false,
+        synced: false,
+        source: "online",
+        createdAt: new Date().toLocaleTimeString()
+      };
+
+      bookings.unshift(ticket);
+      saveBookings();
+      selectedSeats = [];
+      selectedSnacks = [];
+      renderSnacks();
+      document.getElementById("custName").value = "";
+      document.getElementById("custPhone").value = "";
+      btn.textContent = "🔒 Pay & Register Ticket";
+
+      if (sheetWebhookUrl) {
+        try {
+          await fetch(sheetWebhookUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(ticket)
+          });
+          ticket.synced = true;
+          saveBookings();
+        } catch (e) {}
+      }
+
+      renderAll();
+      openTicketModal(ticket);
+      showToast(`Ticket ${ticket.id} registered in Owner Ledger!`);
+    }
+
+    function openTicketModal(ticket) {
+      document.getElementById("ticketReceipt").innerHTML = `
+        <div><strong>Venue:</strong> Jai Hind Cinema Hall, Thana Chowk, Dehri-on-Sone</div>
+        <div><strong>Ticket ID:</strong> <span style="color:#fcd34d">${ticket.id}</span></div>
+        <div><strong>Name:</strong> ${ticket.customer} (${ticket.phone})</div>
+        <div><strong>Movie:</strong> ${ticket.movieTitle}</div>
+        <div><strong>Show:</strong> ${ticket.showtime} • ${ticket.screen}</div>
+        <div><strong>Seats:</strong> ${ticket.seats.join(", ")}</div>
+        <div><strong>Snacks:</strong> ${ticket.snacks || "None"}</div>
+        <div><strong>Paid:</strong> ₹${ticket.amount} (${ticket.method})</div>
+        <div><strong>Ticket Status:</strong> <span style="color:#34d399">✔ Confirmed${ticket.synced ? " & Synced" : ""}</span></div>
+      `;
+      drawPseudoQR(ticket.id);
+      document.getElementById("ticketModal").classList.remove("hidden");
+    }
+
+    function drawPseudoQR(seedStr) {
+      const c = document.getElementById("qrCanvas");
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, c.width, c.height);
+      const grid = 21;
+      const cell = c.width / grid;
+      let seed = 0;
+      for (let i = 0; i < seedStr.length; i++) seed = (seed * 31 + seedStr.charCodeAt(i)) >>> 0;
+
+      const drawFinder = (gx, gy) => {
+        ctx.fillStyle = "#05060b";
+        ctx.fillRect(gx * cell, gy * cell, 7 * cell, 7 * cell);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect((gx + 1) * cell, (gy + 1) * cell, 5 * cell, 5 * cell);
+        ctx.fillStyle = "#05060b";
+        ctx.fillRect((gx + 2) * cell, (gy + 2) * cell, 3 * cell, 3 * cell);
+      };
+      drawFinder(0, 0);
+      drawFinder(grid - 7, 0);
+      drawFinder(0, grid - 7);
+
+      ctx.fillStyle = "#05060b";
+      for (let y = 0; y < grid; y++) {
+        for (let x = 0; x < grid; x++) {
+          const inFinder = (x < 8 && y < 8) || (x >= grid - 8 && y < 8) || (x < 8 && y >= grid - 8);
+          if (inFinder) continue;
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          if ((seed & 0xff) > 125) ctx.fillRect(x * cell, y * cell, cell, cell);
+        }
+      }
+    }
+
+    function closeTicketModal() {
+      document.getElementById("ticketModal").classList.add("hidden");
+    }
+
+    /* ============================================================
+       OWNER COMMAND CENTER
+       ============================================================ */
+    let brandTapCount = 0, brandTapTimer = null;
+    function handleBrandTap() {
+      switchTab("audience");
+      brandTapCount++;
+      clearTimeout(brandTapTimer);
+      brandTapTimer = setTimeout(() => { brandTapCount = 0; }, 1600);
+      if (brandTapCount >= 5) {
+        brandTapCount = 0;
+        openSecretOwnerPortal();
+      }
+    }
+
+    function openSecretOwnerPortal() {
+      document.getElementById("tabOwner").classList.remove("hidden");
+      switchTab("owner");
+    }
+
+    function switchTab(tab) {
+      const mBtn = document.getElementById("tabMovies");
+      const sBtn = document.getElementById("tabSeats");
+      const oBtn = document.getElementById("tabOwner");
+      if (mBtn) mBtn.classList.toggle("active", tab === "audience");
+      if (sBtn) sBtn.classList.remove("active");
+      if (oBtn) oBtn.classList.toggle("active", tab === "owner");
+      document.getElementById("audienceView").classList.toggle("hidden", tab !== "audience");
+      document.getElementById("ownerView").classList.toggle("hidden", tab !== "owner");
+      if (tab === "owner") {
+        document.getElementById("ownerPinGate").classList.toggle("hidden", ownerUnlocked);
+        document.getElementById("ownerDashboard").classList.toggle("hidden", !ownerUnlocked);
+        if (ownerUnlocked) renderOwner();
+      }
+    }
+
+    function unlockOwner() {
+      const pin = document.getElementById("ownerPinInput").value.trim();
+      if (pin === "1234") {
+        ownerUnlocked = true;
+        document.getElementById("ownerPinGate").classList.add("hidden");
+        document.getElementById("ownerDashboard").classList.remove("hidden");
+        document.getElementById("sheetWebhook").value = sheetWebhookUrl;
+        renderOwner();
+      } else {
+        showToast("Invalid PIN — Owner access only.");
+      }
+    }
+
+    function lockOwner() {
+      ownerUnlocked = false;
+      document.getElementById("ownerPinInput").value = "";
+      document.getElementById("tabOwner").classList.add("hidden");
+      switchTab("audience");
+      if (window.location.hash === "#owner") history.replaceState(null, "", window.location.pathname);
+    }
+
+    // Support secret #owner URL and Ctrl+Shift+O shortcut
+    window.addEventListener("hashchange", () => {
+      if (window.location.hash === "#owner") openSecretOwnerPortal();
+    });
+    window.addEventListener("keydown", e => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "o") {
+        e.preventDefault();
+        openSecretOwnerPortal();
+      }
+    });
+
+    function renderOwner() {
+      const q = (document.getElementById("ownerSearch").value || "").toLowerCase();
+      const filtered = bookings.filter(b =>
+        b.id.toLowerCase().includes(q) ||
+        b.customer.toLowerCase().includes(q) ||
+        b.phone.includes(q) ||
+        b.seats.join(",").toLowerCase().includes(q) ||
+        b.movieTitle.toLowerCase().includes(q)
+      );
+
+      const totalRev = bookings.reduce((a, b) => a + b.amount, 0);
+      const totalSeats = bookings.reduce((a, b) => a + b.seats.length, 0);
+      const checkedIn = bookings.filter(b => b.checkedIn).length;
+      const showTotalSeats = ROWS.reduce((a, r) => a + r.count, 0);
+      const occ = Math.round((getBookedSeatsSet().size / showTotalSeats) * 100);
+
+      document.getElementById("kpiRevenue").textContent = `₹${totalRev.toLocaleString("en-IN")}`;
+      document.getElementById("kpiTickets").textContent = bookings.length;
+      document.getElementById("kpiSeats").textContent = totalSeats;
+      document.getElementById("kpiOcc").textContent = `${occ}% Current Show Occupied`;
+      document.getElementById("kpiChecked").textContent = checkedIn;
+
+      const tbody = document.getElementById("ownerTableBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">No tickets match your search.</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.map(b => `
+          <tr>
+            <td><strong>${b.id}</strong><br><span style="font-size:0.72rem;color:var(--muted)">${b.createdAt}</span></td>
+            <td>${b.customer}<br><span style="font-size:0.74rem;color:var(--muted)">${b.phone}</span></td>
+            <td>${b.movieTitle}<br><span style="font-size:0.74rem;color:var(--muted)">${b.showtime}</span></td>
+            <td><strong>${b.seats.join(", ")}</strong></td>
+            <td><strong style="color:#fcd34d">₹${b.amount}</strong></td>
+            <td>${b.method}</td>
+            <td>${b.synced ? '<span style="color:#34d399;font-weight:700;">✔ Synced</span>' : '<span style="color:#94a3b8;">Local</span>'}</td>
+            <td><span class="badge ${b.checkedIn ? "badge-checked" : b.source === "counter" ? "badge-counter" : "badge-paid"}">
+              ${b.checkedIn ? "Checked In" : b.source === "counter" ? "Counter Cash" : "Registered"}
+            </span></td>
+            <td><button class="btn btn-ghost btn-sm" onclick="toggleCheckIn('${b.id}')">${b.checkedIn ? "Undo" : "Verify Entry"}</button></td>
+          </tr>
+        `).join("");
+      }
+
+      // Revenue breakdown by seat tier
+      const tiers = { Silver: 0, Gold: 0, Recliner: 0 };
+      bookings.forEach(b => {
+        b.seats.forEach(s => {
+          const rm = getRowMeta(s);
+          tiers[rm.tier] += rm.price;
+        });
+      });
+      const maxTier = Math.max(1, ...Object.values(tiers));
+      document.getElementById("categoryBars").innerHTML = Object.entries(tiers).map(([tier, amt]) => `
+        <div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:4px;">
+            <strong>${tier}</strong>
+            <span style="color:#fcd34d;font-weight:700;">₹${amt.toLocaleString("en-IN")}</span>
+          </div>
+          <div style="height:8px;background:rgba(255,255,255,0.06);border-radius:999px;overflow:hidden;">
+            <div style="height:100%;width:${Math.round((amt / maxTier) * 100)}%;background:linear-gradient(90deg,var(--gold),var(--crimson));border-radius:999px;"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleCheckIn(id) {
+      const b = bookings.find(x => x.id === id);
+      if (b) {
+        b.checkedIn = !b.checkedIn;
+        saveBookings();
+        renderOwner();
+      }
+    }
+
+    function blockOfflineSeatPrompt() {
+      const seat = prompt(`Enter seat code sold at cash counter for ${selectedMovie.title} (${selectedTime})\nExample: A1 or D4`);
+      if (!seat) return;
+      const code = seat.trim().toUpperCase();
+      if (!/^[A-E][1-8]$/.test(code)) return showToast("Invalid seat code (use A1–E6)");
+      if (getBookedSeatsSet().has(code)) return showToast(`Seat ${code} is already booked!`);
+      const rm = getRowMeta(code);
+      if (parseInt(code[1], 10) > rm.count) return showToast(`Row ${rm.label} has only ${rm.count} seats`);
+
+      const entry = {
+        id: "CTR-" + Math.floor(1000 + Math.random() * 9000),
+        customer: "Cash Counter Walk-in",
+        phone: "—",
+        movieId: selectedMovie.id,
+        movieTitle: selectedMovie.title,
+        showtime: selectedTime,
+        screen: selectedMovie.screen,
+        seats: [code],
+        amount: rm.price,
+        method: "Cash (Counter)",
+        checkedIn: true,
+        synced: false,
+        source: "counter",
+        createdAt: new Date().toLocaleTimeString()
+      };
+      bookings.unshift(entry);
+      saveBookings();
+      renderAll();
+      showToast(`Counter seat ${code} locked & registered!`);
+    }
+
+    function exportExcelCSV() {
+      const headers = ["Ticket ID", "Time", "Customer Name", "Phone", "Movie", "Showtime", "Screen", "Seats", "Amount (INR)", "Payment Method", "Source", "Status"];
+      const rows = bookings.map(b => [
+        b.id,
+        b.createdAt,
+        `"${b.customer.replace(/"/g, '""')}"`,
+        b.phone,
+        `"${b.movieTitle}"`,
+        b.showtime,
+        `"${b.screen}"`,
+        `"${b.seats.join(" ")}"`,
+        b.amount,
+        `"${b.method}"`,
+        b.source,
+        b.checkedIn ? "Checked In" : "Registered"
+      ]);
+      const csv = [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `jai-hind-cinema-register-${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      showToast("Excel (.CSV) register downloaded!");
+    }
+
+    function saveWebhook() {
+      sheetWebhookUrl = document.getElementById("sheetWebhook").value.trim();
+      localStorage.setItem(WEBHOOK_KEY, sheetWebhookUrl);
+      showToast(sheetWebhookUrl ? "Google Sheets auto-sync webhook saved!" : "Webhook cleared");
+    }
+
+    function toggleAppsScript() {
+      document.getElementById("appsScriptBox").classList.toggle("hidden");
+    }
+
+    function resetDemoData() {
+      if (!confirm("Reset all demo bookings back to default?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      bookings = loadBookings();
+      selectedSeats = [];
+      renderAll();
+      showToast("Demo data reset!");
+    }
+
+    function renderAll() {
+      renderMovies();
+      renderQuickSeats();
+      renderSnacks();
+      renderSummary();
+      refreshSeatColors3D();
+      if (ownerUnlocked) renderOwner();
+    }
+
+    function fireConfettiPopperSound() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ac = new AC();
+        const now = ac.currentTime;
+
+        // 1. Punchy "THAAYE!" pop cannon burst (filtered white noise + low punch)
+        const bufSize = Math.floor(ac.sampleRate * 0.42);
+        const buffer = ac.createBuffer(1, bufSize, ac.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 1.9);
+        }
+        const noise = ac.createBufferSource();
+        noise.buffer = buffer;
+        const filter = ac.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(1450, now);
+        filter.frequency.exponentialRampToValueAtTime(320, now + 0.35);
+        filter.Q.value = 0.7;
+        const nGain = ac.createGain();
+        nGain.gain.setValueAtTime(0.55, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(ac.destination);
+        noise.start(now);
+
+        // 2. Deep cannon thump
+        const kick = ac.createOscillator();
+        const kGain = ac.createGain();
+        kick.type = "sine";
+        kick.frequency.setValueAtTime(190, now);
+        kick.frequency.exponentialRampToValueAtTime(42, now + 0.24);
+        kGain.gain.setValueAtTime(0.45, now);
+        kGain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        kick.connect(kGain);
+        kGain.connect(ac.destination);
+        kick.start(now);
+        kick.stop(now + 0.32);
+
+        // 3. Subtle sparkling metallic confetti chime
+        [880, 1174, 1568].forEach((freq, idx) => {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + 0.08 + idx * 0.06);
+          g.gain.setValueAtTime(0.001, now + 0.08 + idx * 0.06);
+          g.gain.linearRampToValueAtTime(0.065, now + 0.11 + idx * 0.06);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.55 + idx * 0.06);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(now + 0.08 + idx * 0.06);
+          osc.stop(now + 0.6 + idx * 0.06);
+        });
+      } catch (e) {}
+    }
+
+    function launchPartyConfetti() {
+      const c = document.createElement("canvas");
+      c.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10050;";
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+      document.body.appendChild(c);
+      const ctx = c.getContext("2d");
+
+      const colors = ["#f1d592", "#d4af37", "#e11d48", "#faf8f5", "#fb7185", "#10b981", "#38bdf8"];
+      const parts = [];
+      const spawnBurst = (ox, oy, angleCenter, spread, count) => {
+        for (let i = 0; i < count; i++) {
+          const ang = angleCenter + (Math.random() - 0.5) * spread;
+          const spd = 11 + Math.random() * 14;
+          parts.push({
+            x: ox, y: oy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 4,
+            w: 6 + Math.random() * 9,
+            h: 4 + Math.random() * 7,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.34,
+            tilt: Math.random() * Math.PI,
+            vtilt: 0.08 + Math.random() * 0.14,
+            shape: Math.random() > 0.2 ? "rect" : "circle",
+            alpha: 1
+          });
+        }
+      };
+
+      // Dual side cannons + center sky burst!
+      spawnBurst(0, c.height * 0.88, -Math.PI * 0.32, 0.72, 75);
+      spawnBurst(c.width, c.height * 0.88, -Math.PI * 0.68, 0.72, 75);
+      spawnBurst(c.width * 0.5, c.height * 0.62, -Math.PI * 0.5, 1.45, 55);
+
+      const start = performance.now();
+      (function frame(now) {
+        const elapsed = now - start;
+        ctx.clearRect(0, 0, c.width, c.height);
+        for (const p of parts) {
+          p.vy += 0.28; // gravity
+          p.vx *= 0.992; // air drag
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          p.tilt += p.vtilt;
+          if (elapsed > 2200) p.alpha = Math.max(0, 1 - (elapsed - 2200) / 1400);
+
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.scale(1, Math.cos(p.tilt));
+          ctx.fillStyle = p.color;
+          if (p.shape === "rect") ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          else {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.w * 0.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        if (elapsed < 3650) requestAnimationFrame(frame);
+        else c.remove();
+      })(start);
+    }
+
+    function enterCinema() {
+      const intro = document.getElementById("cinemaIntro");
+      if (!intro || intro.classList.contains("opening")) return;
+      fireConfettiPopperSound();
+      launchPartyConfetti();
+      intro.classList.add("opening");
+      setTimeout(() => {
+        intro.classList.add("hidden-intro");
+      }, 1180);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      init3D();
+      renderAll();
+      if (window.location.hash === "#owner") {
+        const intro = document.getElementById("cinemaIntro");
+        if (intro) intro.classList.add("hidden-intro");
+        openSecretOwnerPortal();
+      }
+    });
+  </script>
+</body>
+</html>
