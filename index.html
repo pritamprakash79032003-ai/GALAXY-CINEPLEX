@@ -1664,24 +1664,25 @@
       renderer.shadowMap.enabled = !isMobile;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.28;
+      renderer.toneMappingExposure = 0.78;
 
       // ---- CINEMATIC LIGHTING RIG FOR REAL BLENDER GLB ----
-      hemiLight = new THREE.HemisphereLight(0xffe7c2, 0x261018, 0.85);
+      // Default starts in TRUE DARK MOVIE MODE (toggle House Lights for full bright hall!)
+      hemiLight = new THREE.HemisphereLight(0xffe7c2, 0x160a10, 0.14);
       scene.add(hemiLight);
 
-      keySpot = new THREE.DirectionalLight(0xfff0dc, 1.35);
+      keySpot = new THREE.DirectionalLight(0xfff0dc, 0.16);
       keySpot.position.set(2.5, 7.5, 5.5);
       keySpot.castShadow = true;
       keySpot.shadow.mapSize.set(1024, 1024);
       scene.add(keySpot);
 
-      screenLight = new THREE.PointLight(selectedMovie.screenColor, 2.6, 26, 1.4);
+      screenLight = new THREE.PointLight(selectedMovie.screenColor, 3.6, 26, 1.35);
       screenLight.position.set(0, 2.9, -4.8);
       scene.add(screenLight);
 
       [[-4.8, 3.0, 2.2], [4.8, 3.0, 2.2], [-4.8, 2.9, -2.5], [4.8, 2.9, -2.5]].forEach(([x, y, z]) => {
-        const s = new THREE.PointLight(0xffbe6b, 0.75, 11, 2);
+        const s = new THREE.PointLight(0xffbe6b, 0.10, 9, 2);
         s.position.set(x, y, z);
         scene.add(s);
         sconceLights.push(s);
@@ -1706,6 +1707,14 @@
               if (obj.name === "Cinema_Screen") {
                 screenMat = new THREE.MeshBasicMaterial({ map: makeScreenTexture(selectedMovie), side: THREE.DoubleSide });
                 obj.material = screenMat;
+              }
+
+              // Collect wall LED bars & ceiling spotlights so Movie Mode dims them realistically!
+              if (obj.name.startsWith("WallLED_") || obj.name.startsWith("SpotBulb_")) {
+                ceilingLights.push({ mesh: obj, baseEmissive: obj.material && obj.material.emissiveIntensity !== undefined ? obj.material.emissiveIntensity : 1.0 });
+                if (obj.material && obj.material.emissiveIntensity !== undefined) {
+                  obj.material.emissiveIntensity = houseLightsOn ? 1.4 : 0.14;
+                }
               }
 
               // Match every real Galaxy Cineplex 3-cushion golden-yellow leather seat (A1–F12)!
@@ -1885,19 +1894,31 @@
       houseLightsOn = !houseLightsOn;
       const btn = document.getElementById("lightToggleBtn");
       if (houseLightsOn) {
-        hemiLight.intensity = 1.65;
-        keySpot.intensity = 2.4;
-        renderer.toneMappingExposure = 1.55;
-        sconceLights.forEach(l => l.intensity = 1.45);
-        scene.fog.density = 0.008;
+        // Bright architectural view (matches previous bright look!)
+        hemiLight.intensity = 0.92;
+        keySpot.intensity = 1.45;
+        renderer.toneMappingExposure = 1.32;
+        sconceLights.forEach(l => l.intensity = 0.85);
+        ceilingLights.forEach(c => {
+          if (c.mesh && c.mesh.material && c.mesh.material.emissiveIntensity !== undefined) {
+            c.mesh.material.emissiveIntensity = Math.max(1.4, c.baseEmissive);
+          }
+        });
+        scene.fog.density = 0.012;
         btn.classList.add("active");
         btn.textContent = "🎬 Movie Mode";
       } else {
-        hemiLight.intensity = 0.85;
-        keySpot.intensity = 1.35;
-        renderer.toneMappingExposure = 1.28;
-        sconceLights.forEach(l => l.intensity = 0.75);
-        scene.fog.density = 0.022;
+        // True dark cinema auditorium: glowing screen, blue/red step LEDs & red EXIT sign!
+        hemiLight.intensity = 0.14;
+        keySpot.intensity = 0.16;
+        renderer.toneMappingExposure = 0.78;
+        sconceLights.forEach(l => l.intensity = 0.10);
+        ceilingLights.forEach(c => {
+          if (c.mesh && c.mesh.material && c.mesh.material.emissiveIntensity !== undefined) {
+            c.mesh.material.emissiveIntensity = 0.14;
+          }
+        });
+        scene.fog.density = 0.028;
         btn.classList.remove("active");
         btn.textContent = "💡 House Lights";
       }
@@ -2230,7 +2251,7 @@
       currentLook.lerp(camTargetLook, damp);
       camera.lookAt(currentLook);
       if (screenLight) {
-        screenLight.intensity = (houseLightsOn ? 2.1 : 3.2) + Math.sin(Date.now() * 0.002) * 0.4;
+        screenLight.intensity = (houseLightsOn ? 1.8 : 3.6) + Math.sin(Date.now() * 0.0022) * 0.45;
       }
       if (dustPoints) {
         dustPoints.rotation.y += 0.00045;
