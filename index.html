@@ -1783,35 +1783,53 @@
       );
       scene.add(dustPoints);
 
-      // Pointer & Wheel Controls
+      // Pointer & Wheel Controls (ultra-smooth on Android/iOS touch + desktop)
+      const pickSeatAt = (clientX, clientY) => {
+        if (!seatMeshes.length) return null;
+        const rect = canvas.getBoundingClientRect();
+        mouseNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        mouseNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(mouseNDC, camera);
+        const hits = raycaster.intersectObjects(seatMeshes.map(s => s.mesh || s.cushion), false);
+        if (!hits.length) return null;
+        const code = hits[0].object.userData.seatCode;
+        return seatMeshes.find(s => s.code === code) || null;
+      };
+
       canvas.addEventListener("pointerdown", e => {
         isDragging = true;
         dragMoved = false;
         dragStart = { x: e.clientX, y: e.clientY };
       });
-      window.addEventListener("pointerup", () => {
-        if (isDragging && !dragMoved && hoveredSeat) {
-          onSeatClick3D(hoveredSeat);
+      window.addEventListener("pointerup", e => {
+        if (isDragging && !dragMoved) {
+          const hit = hoveredSeat || (e.target === canvas ? pickSeatAt(e.clientX, e.clientY) : null);
+          if (hit) onSeatClick3D(hit);
         }
         isDragging = false;
       });
       canvas.addEventListener("pointermove", e => {
-        const rect = canvas.getBoundingClientRect();
-        mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-        mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-
+        const isTouch = e.pointerType === "touch";
         if (isDragging) {
           const dx = e.clientX - dragStart.x;
           const dy = e.clientY - dragStart.y;
           if (Math.abs(dx) > 4 || Math.abs(dy) > 4) dragMoved = true;
           if (dragMoved) {
             useOrbitDrag = true;
-            orbitTheta -= dx * 0.0065;
-            orbitPhi = Math.max(0.10, Math.min(0.95, orbitPhi + dy * 0.0055));
+            const sensX = isTouch ? 0.0115 : 0.0068;
+            const sensY = isTouch ? 0.0092 : 0.0056;
+            orbitTheta -= dx * sensX;
+            orbitPhi = Math.max(0.10, Math.min(0.95, orbitPhi + dy * sensY));
             dragStart = { x: e.clientX, y: e.clientY };
             updateOrbitTarget();
           }
+          // Skip heavy 3D raycasting while dragging for buttery 60fps mobile rotation!
+          return;
         }
+        if (isTouch) return;
+        const rect = canvas.getBoundingClientRect();
+        mouseNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        mouseNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
         checkHover3D(e.clientX, e.clientY);
       });
       canvas.addEventListener("pointerleave", () => {
@@ -2200,8 +2218,9 @@
 
     function animate3D() {
       requestAnimationFrame(animate3D);
-      camera.position.lerp(camTargetPos, 0.08);
-      currentLook.lerp(camTargetLook, 0.08);
+      const damp = isDragging ? 0.22 : 0.095;
+      camera.position.lerp(camTargetPos, damp);
+      currentLook.lerp(camTargetLook, damp);
       camera.lookAt(currentLook);
       if (screenLight) {
         screenLight.intensity = (houseLightsOn ? 2.1 : 3.2) + Math.sin(Date.now() * 0.002) * 0.4;
