@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#09090b" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>Jai Hind Cinema Hall — 3D Ticket Booking &amp; Owner Command Center</title>
+  <title>Galaxy Cineplex — 3D Ticket Booking &amp; Experience</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <style>
@@ -1006,25 +1006,25 @@
 </head>
 <body>
   <!-- ROYAL VELVET-CURTAIN OPENING ENTRANCE -->
-  <div id="cinemaIntro" role="dialog" aria-label="Welcome to Jai Hind Cinema Hall">
+  <div id="cinemaIntro" role="dialog" aria-label="Welcome to Galaxy Cineplex">
     <div class="intro-backdrop"></div>
     <div class="intro-curtain left"></div>
     <div class="intro-curtain right"></div>
     <div class="intro-valance"></div>
     <div class="intro-stage">
-      <div class="intro-seal" onclick="enterCinema()" title="Tap to Enter">JH</div>
+      <div class="intro-seal" onclick="enterCinema()" title="Tap to Enter">GC</div>
       <div class="intro-eyebrow">✨ 4K Laser • Dolby Atmos • Real 3D</div>
-      <h1 class="intro-title">JAI HIND<br />CINEMA HALL</h1>
-      <p class="intro-sub">Thana Chowk • Dehri-on-Sone, Rohtas, Bihar</p>
+      <h1 class="intro-title">GALAXY<br />CINEPLEX</h1>
+      <p class="intro-sub">RG Mall, G.T. Road, Dillian • Dehri-on-Sone, Bihar • ★ 4.2 (186 Reviews)</p>
       <button type="button" class="intro-enter-btn" onclick="enterCinema()">🎟️ Enter Cinema</button>
     </div>
   </div>
   <header>
     <a class="brand" href="#" id="brandLogoLink" onclick="handleBrandTap(); return false;">
-      <div class="brand-icon">JH</div>
+      <div class="brand-icon">GC</div>
       <div class="brand-text">
-        <strong>JAI HIND CINEMA HALL</strong>
-        <span>Thana Chowk • Dehri-on-Sone, Bihar</span>
+        <strong>GALAXY CINEPLEX</strong>
+        <span>G.T. Road, Dillian • Dehri-on-Sone</span>
       </div>
     </a>
     <div class="nav-tabs">
@@ -1039,12 +1039,12 @@
     <section id="audienceView">
       <div class="hero">
         <div>
-          <div class="pill"><span class="pulse-dot"></span> Jai Hind Cinema Hall • Thana Chowk, Dehri-on-Sone</div>
-          <h1>Book <span>Jai Hind Cinema Hall</span> in Live 3D.</h1>
+          <div class="pill"><span class="pulse-dot"></span> Galaxy Cineplex • Dehri-on-Sone, Bihar</div>
+          <h1>Book <span>Galaxy Cineplex</span> in Live 3D.</h1>
           <div class="hero-actions" style="margin-top:20px;">
             <button class="btn btn-gold" onclick="document.getElementById('auditoriumSection').scrollIntoView({behavior:'smooth'})">🪑 Open 3D Seat Map</button>
             <button class="btn btn-ghost" onclick="flyToSeatPreview()">🎥 Preview Recliner View</button>
-            <a class="btn btn-ghost" id="directionsBtn" href="https://maps.app.goo.gl/A65cABDz9CivNTsf6" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">📍 Get Directions</a>
+            <a class="btn btn-ghost" id="directionsBtn" href="https://www.google.com/maps/dir/?api=1&amp;destination=24.9109389,84.166298" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">📍 Get Directions</a>
           </div>
         </div>
         <div class="hero-stats">
@@ -1057,13 +1057,13 @@
 
       <div class="marquee-wrap">
         <div class="marquee-track">
-          <span>🎬 NOW SHOWING AT JAI HIND CINEMA HALL</span>
-          <span>📍 THANA CHOWK • DEHRI-ON-SONE, BIHAR</span>
+          <span>🎬 NOW SHOWING AT GALAXY CINEPLEX</span>
+          <span>📍 G.T. ROAD, DILLIAN • DEHRI-ON-SONE, BIHAR</span>
           <span>✨ 4K LASER PROJECTION &amp; DOLBY ATMOS</span>
           <span>👑 BOOK DIRECTLY • REAL 3D LEATHER SEAT VIEW</span>
           <span>🍿 FRESH POPCORN &amp; COMBOS AVAILABLE AT CHECKOUT</span>
-          <span>🎬 NOW SHOWING AT JAI HIND CINEMA HALL</span>
-          <span>📍 THANA CHOWK • DEHRI-ON-SONE, BIHAR</span>
+          <span>🎬 NOW SHOWING AT GALAXY CINEPLEX</span>
+          <span>📍 G.T. ROAD, DILLIAN • DEHRI-ON-SONE, BIHAR</span>
           <span>✨ 4K LASER PROJECTION &amp; DOLBY ATMOS</span>
           <span>👑 BOOK DIRECTLY • REAL 3D LEATHER SEAT VIEW</span>
           <span>🍿 FRESH POPCORN &amp; COMBOS AVAILABLE AT CHECKOUT</span>
@@ -1101,7 +1101,7 @@
 
           <div class="legend-bar">
             <div class="legend-items">
-              <span class="legend-item"><span class="swatch" style="background:#7f1d1d"></span> Available Leather (Silver ₹180 • Gold ₹250 • Recliner ₹380)</span>
+              <span class="legend-item"><span class="swatch" style="background:#ca8a04"></span> Golden-Yellow Leather (Silver ₹180 • Gold ₹250 • Recliner ₹380)</span>
               <span class="legend-item"><span class="swatch" style="background:#10b981"></span> Selected</span>
               <span class="legend-item"><span class="swatch" style="background:#e11d48"></span> Booked</span>
             </div>
@@ -1281,23 +1281,23 @@
     <div class="panel" style="border-color:var(--border-gold);">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px;">
         <div>
-          <div style="font-size:1.1rem;font-weight:900;letter-spacing:0.6px;color:var(--gold-light);">🎬 Jai Hind Cinema Hall</div>
+          <div style="font-size:1.1rem;font-weight:900;letter-spacing:0.6px;color:var(--gold-light);">🎬 Galaxy Cineplex — RG Mall</div>
           <div style="font-size:0.86rem;color:var(--muted);margin-top:4px;">
-            📍 Thana Chowk, Dehri-on-Sone, Rohtas, Bihar
+            📍 Coal Depo, Grand Trunk Rd, near Veer Kunwar Singh Chowk, Dillian, Dehri, Sakhara, Bihar 821305
           </div>
-          <div style="font-size:0.74rem;color:var(--muted);margin-top:2px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">
-            GPS: 24.900947, 84.184973
+          <div style="font-size:0.74rem;color:var(--muted);margin-top:3px;">
+            ⭐ 4.2 (186 Google Reviews) • Plus Code: W568+9G • GPS: 24.910939, 84.166298 • ♿ Wheelchair Accessible
           </div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <a class="btn btn-gold btn-sm" id="footerMapLink" href="https://maps.app.goo.gl/A65cABDz9CivNTsf6" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">🗺️ Navigate in Google Maps</a>
+          <a class="btn btn-gold btn-sm" id="footerMapLink" href="https://www.google.com/maps/dir/?api=1&amp;destination=24.9109389,84.166298" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">🗺️ Navigate in Google Maps</a>
           <a class="btn btn-ghost btn-sm" href="#auditoriumSection" style="text-decoration:none;">🪑 Book Seats Now</a>
         </div>
       </div>
       <div style="border-radius:14px;overflow:hidden;border:1px solid var(--border);height:260px;">
         <iframe
-          title="Jai Hind Cinema Hall Location Map"
-          src="https://maps.google.com/maps?q=24.90094737830948,84.18497268193418&amp;z=17&amp;output=embed"
+          title="Galaxy Cineplex Location Map"
+          src="https://maps.google.com/maps?q=24.9109389,84.166298&amp;z=17&amp;output=embed"
           width="100%"
           height="260"
           style="border:0;display:block;"
@@ -1338,7 +1338,7 @@
         <iframe id="trailerIframe" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <span style="font-size:0.78rem;color:var(--muted);">Watch directly inside Jai Hind Cinema Hall website</span>
+        <span style="font-size:0.78rem;color:var(--muted);">Watch directly inside Galaxy Cineplex website</span>
         <a id="trailerExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm" style="text-decoration:none;">Open on YouTube ↗</a>
       </div>
     </div>
@@ -1432,7 +1432,7 @@
       } catch (e) {}
       return [
         {
-          id: "JHC-4821",
+          id: "GLX-4821",
           customer: "Aarav Singh",
           phone: "9876501234",
           movieId: "m1",
@@ -1448,7 +1448,7 @@
           createdAt: new Date().toLocaleTimeString()
         },
         {
-          id: "JHC-4825",
+          id: "GLX-4825",
           customer: "Priya Mehta",
           phone: "9811223344",
           movieId: "m1",
@@ -1701,6 +1701,11 @@
               if (!obj.isMesh) return;
               obj.receiveShadow = !isMobile;
 
+              // Hide legacy Jai Hind 3D valance text mesh & show crisp Galaxy Cineplex gold sign!
+              if (obj.name === "Valance_Brand_Text") {
+                obj.visible = false;
+              }
+
               // Hook curved Blender cinema screen to dynamic Movie Texture!
               if (obj.name === "Cinema_Screen") {
                 screenMat = new THREE.MeshBasicMaterial({ map: makeScreenTexture(selectedMovie), side: THREE.DoubleSide });
@@ -1712,14 +1717,15 @@
                 ceilingLights.push(obj);
               }
 
-              // Match every Blender sculpted Italian Nappa leather seat!
+              // Match every Blender sculpted leather seat!
               const m = obj.name.match(/^Seat_([A-E][1-8])_LeatherObj/i);
               if (m) {
                 const code = m[1].toUpperCase();
                 const row = getRowMeta(code);
                 const clonedMat = obj.material.clone();
-                // Unified Royal Burgundy Leather color across all rows A–E
-                clonedMat.color.setHex(0x6b141a);
+                // Real Galaxy Cineplex Dehri-on-Sone Golden-Yellow Leather Seats!
+                clonedMat.color.setHex(0xc8920a);
+                clonedMat.roughness = 0.38;
                 obj.material = clonedMat;
                 obj.castShadow = !isMobile;
                 obj.userData.seatCode = code;
@@ -1744,9 +1750,32 @@
             });
 
             scene.add(root);
+
+            // Add glowing gold "GALAXY CINEPLEX" valance sign above the curved screen
+            const signCanvas = document.createElement("canvas");
+            signCanvas.width = 1024;
+            signCanvas.height = 128;
+            const sctx = signCanvas.getContext("2d");
+            sctx.clearRect(0, 0, 1024, 128);
+            sctx.fillStyle = "#f1d592";
+            sctx.shadowColor = "rgba(212, 175, 55, 0.9)";
+            sctx.shadowBlur = 18;
+            sctx.font = "900 72px sans-serif";
+            sctx.textAlign = "center";
+            sctx.textBaseline = "middle";
+            sctx.fillText("GALAXY CINEPLEX", 512, 66);
+            const signTex = new THREE.CanvasTexture(signCanvas);
+            signTex.encoding = THREE.sRGBEncoding;
+            const signMesh = new THREE.Mesh(
+              new THREE.PlaneGeometry(5.6, 0.7),
+              new THREE.MeshBasicMaterial({ map: signTex, transparent: true, depthWrite: false })
+            );
+            signMesh.position.set(0, 5.58, -5.66);
+            scene.add(signMesh);
+
             refreshSeatColors3D();
             loaderEl.classList.add("hidden");
-            showToast("Real Blender 3D Auditorium ready! Click any leather seat.");
+            showToast("Galaxy Cineplex 3D Auditorium ready! Click any golden-yellow leather seat.");
           },
           xhr => {
             const pctEl = document.getElementById("glbPct");
@@ -1943,7 +1972,7 @@
       ctx.fillStyle = "#fde68a";
       ctx.font = "bold 24px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("JAI HIND CINEMA HALL  •  DEHRI-ON-SONE  •  4K DOLBY ATMOS", 512, 165);
+      ctx.fillText("GALAXY CINEPLEX  •  DEHRI-ON-SONE  •  4K DOLBY ATMOS", 512, 165);
 
       ctx.fillStyle = "#ffffff";
       ctx.shadowColor = "rgba(0,0,0,0.85)";
@@ -2001,7 +2030,7 @@
         ctx.fillStyle = "#fde68a";
         ctx.font = "bold 24px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(`JAI HIND CINEMA HALL  •  ${movie.title}  •  SHOWTIME: ${selectedTime}`, 512, 482);
+        ctx.fillText(`GALAXY CINEPLEX  •  ${movie.title}  •  SHOWTIME: ${selectedTime}`, 512, 482);
 
         tex.needsUpdate = true;
       };
@@ -2622,7 +2651,7 @@
       const total = sub + snacksTotal + sorted.length * 10;
 
       const ticket = {
-        id: "JHC-" + Math.floor(1000 + Math.random() * 9000),
+        id: "GLX-" + Math.floor(1000 + Math.random() * 9000),
         customer: name,
         phone,
         movieId: selectedMovie.id,
@@ -2668,7 +2697,7 @@
 
     function openTicketModal(ticket) {
       document.getElementById("ticketReceipt").innerHTML = `
-        <div><strong>Venue:</strong> Jai Hind Cinema Hall, Thana Chowk, Dehri-on-Sone</div>
+        <div><strong>Venue:</strong> Galaxy Cineplex, G.T. Road, Dillian, Dehri-on-Sone</div>
         <div><strong>Ticket ID:</strong> <span style="color:#fcd34d">${ticket.id}</span></div>
         <div><strong>Name:</strong> ${ticket.customer} (${ticket.phone})</div>
         <div><strong>Movie:</strong> ${ticket.movieTitle}</div>
@@ -2912,7 +2941,7 @@
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `jai-hind-cinema-register-${new Date().toISOString().slice(0,10)}.csv`;
+      a.download = `galaxy-cineplex-register-${new Date().toISOString().slice(0,10)}.csv`;
       a.click();
       showToast("Excel (.CSV) register downloaded!");
     }
