@@ -208,8 +208,8 @@
       overflow: hidden;
       border: 1px solid var(--border-gold);
       background:
-        linear-gradient(108deg, rgba(5, 6, 11, 0.94) 38%, rgba(10, 7, 16, 0.56) 72%, rgba(5, 6, 11, 0.42) 100%),
-        url('./jai_hind_cinema_hero.png') center / cover no-repeat;
+        linear-gradient(108deg, rgba(9, 9, 11, 0.92) 36%, rgba(12, 10, 14, 0.56) 72%, rgba(9, 9, 11, 0.36) 100%),
+        url('./galaxy_cineplex_hero.png') center / cover no-repeat;
       padding: 42px 38px;
       margin-bottom: 28px;
       display: grid;
@@ -856,7 +856,7 @@
       inset: 0;
       background:
         radial-gradient(circle at 50% 42%, rgba(212, 175, 55, 0.16), transparent 46%),
-        url('./jai_hind_cinema_hero.png') center / cover no-repeat;
+        url('./galaxy_cineplex_hero.png') center / cover no-repeat;
       filter: blur(8px) brightness(0.32) saturate(1.1);
       transform: scale(1.06);
     }
@@ -1101,7 +1101,7 @@
 
           <div class="legend-bar">
             <div class="legend-items">
-              <span class="legend-item"><span class="swatch" style="background:#ca8a04"></span> Golden-Yellow Leather (Silver ₹180 • Gold ₹250 • Recliner ₹380)</span>
+              <span class="legend-item"><span class="swatch" style="background:#d99b0c"></span> Golden-Yellow Leather (A Lounger ₹320 • B–D ₹200–₹220 • E–F ₹180)</span>
               <span class="legend-item"><span class="swatch" style="background:#10b981"></span> Selected</span>
               <span class="legend-item"><span class="swatch" style="background:#e11d48"></span> Booked</span>
             </div>
@@ -1408,11 +1408,12 @@
     ];
 
     const ROWS = [
-      { label: "A", count: 8, price: 180, tier: "Silver", z: -1.6, y: 0.08, color: 0x334155 },
-      { label: "B", count: 8, price: 180, tier: "Silver", z: -0.35, y: 0.32, color: 0x334155 },
-      { label: "C", count: 8, price: 250, tier: "Gold", z: 0.95, y: 0.60, color: 0x1d4ed8 },
-      { label: "D", count: 8, price: 250, tier: "Gold", z: 2.25, y: 0.90, color: 0x1d4ed8 },
-      { label: "E", count: 6, price: 380, tier: "Recliner", z: 3.7, y: 1.25, color: 0xb45309 }
+      { label: "A", count: 12, price: 320, tier: "Lounger", z: -3.25, y: 0.0, color: 0xd99b0c },
+      { label: "B", count: 12, price: 220, tier: "Classic", z: -1.95, y: 0.0, color: 0xd99b0c },
+      { label: "C", count: 12, price: 200, tier: "Gold", z: -0.25, y: 0.34, color: 0xd99b0c },
+      { label: "D", count: 12, price: 200, tier: "Gold", z: 1.00, y: 0.68, color: 0xd99b0c },
+      { label: "E", count: 12, price: 180, tier: "Executive", z: 2.25, y: 1.02, color: 0xd99b0c },
+      { label: "F", count: 12, price: 180, tier: "Executive", z: 3.50, y: 1.36, color: 0xd99b0c }
     ];
 
     const STORAGE_KEY = "royal_cineplex_3d_bookings_v1";
@@ -1501,9 +1502,9 @@
     const raycaster = new THREE.Raycaster();
     const mouseNDC = new THREE.Vector2();
 
-    let camTargetPos = new THREE.Vector3(0, 4.15, 6.25);
-    let camTargetLook = new THREE.Vector3(0, 1.65, -2.8);
-    let currentLook = new THREE.Vector3(0, 1.65, -2.8);
+    let camTargetPos = new THREE.Vector3(2.8, 3.85, 5.3);
+    let camTargetLook = new THREE.Vector3(0, 2.25, -4.6);
+    let currentLook = new THREE.Vector3(0, 2.25, -4.6);
     let isDragging = false;
     let dragStart = { x: 0, y: 0 };
     let dragMoved = false;
@@ -1692,7 +1693,7 @@
         loaderEl.classList.remove("hidden");
         loaderEl.innerHTML = '<div>Loading Real Blender 3D Auditorium... <span id="glbPct">0%</span></div>';
         loader.load(
-          "./jai_hind_cinema_hall.glb",
+          "./galaxy_cineplex_hall.glb",
           gltf => {
             const root = gltf.scene;
             seatMeshes = [];
@@ -1701,31 +1702,18 @@
               if (!obj.isMesh) return;
               obj.receiveShadow = !isMobile;
 
-              // Hide legacy Jai Hind 3D valance text mesh & show crisp Galaxy Cineplex gold sign!
-              if (obj.name === "Valance_Brand_Text") {
-                obj.visible = false;
-              }
-
-              // Hook curved Blender cinema screen to dynamic Movie Texture!
+              // Hook flat wide Galaxy Cineplex screen to dynamic Movie Poster Texture!
               if (obj.name === "Cinema_Screen") {
                 screenMat = new THREE.MeshBasicMaterial({ map: makeScreenTexture(selectedMovie), side: THREE.DoubleSide });
                 obj.material = screenMat;
               }
 
-              // Collect ceiling bulbs for House Lights toggle
-              if (obj.name.startsWith("DownlightBulb")) {
-                ceilingLights.push(obj);
-              }
-
-              // Match every Blender sculpted leather seat!
-              const m = obj.name.match(/^Seat_([A-E][1-8])_LeatherObj/i);
+              // Match every real Galaxy Cineplex 3-cushion golden-yellow leather seat (A1–F12)!
+              const m = obj.name.match(/^Seat_([A-F][1-9][0-2]?)_LeatherObj/i);
               if (m) {
                 const code = m[1].toUpperCase();
                 const row = getRowMeta(code);
                 const clonedMat = obj.material.clone();
-                // Real Galaxy Cineplex Dehri-on-Sone Golden-Yellow Leather Seats!
-                clonedMat.color.setHex(0xc8920a);
-                clonedMat.roughness = 0.38;
                 obj.material = clonedMat;
                 obj.castShadow = !isMobile;
                 obj.userData.seatCode = code;
@@ -1750,32 +1738,9 @@
             });
 
             scene.add(root);
-
-            // Add glowing gold "GALAXY CINEPLEX" valance sign above the curved screen
-            const signCanvas = document.createElement("canvas");
-            signCanvas.width = 1024;
-            signCanvas.height = 128;
-            const sctx = signCanvas.getContext("2d");
-            sctx.clearRect(0, 0, 1024, 128);
-            sctx.fillStyle = "#f1d592";
-            sctx.shadowColor = "rgba(212, 175, 55, 0.9)";
-            sctx.shadowBlur = 18;
-            sctx.font = "900 72px sans-serif";
-            sctx.textAlign = "center";
-            sctx.textBaseline = "middle";
-            sctx.fillText("GALAXY CINEPLEX", 512, 66);
-            const signTex = new THREE.CanvasTexture(signCanvas);
-            signTex.encoding = THREE.sRGBEncoding;
-            const signMesh = new THREE.Mesh(
-              new THREE.PlaneGeometry(5.6, 0.7),
-              new THREE.MeshBasicMaterial({ map: signTex, transparent: true, depthWrite: false })
-            );
-            signMesh.position.set(0, 5.58, -5.66);
-            scene.add(signMesh);
-
             refreshSeatColors3D();
             loaderEl.classList.add("hidden");
-            showToast("Galaxy Cineplex 3D Auditorium ready! Click any golden-yellow leather seat.");
+            showToast("Real Galaxy Cineplex 3D Hall ready (72 seats)! Click any seat.");
           },
           xhr => {
             const pctEl = document.getElementById("glbPct");
@@ -2228,18 +2193,18 @@
       useOrbitDrag = false;
       setActiveCamBtn(mode);
       if (mode === "overview") {
-        orbitTheta = 0.28; orbitPhi = 0.30; orbitRadius = 7.4;
-        camTargetPos.set(2.35, 3.35, 5.65);
+        orbitTheta = 0.34; orbitPhi = 0.30; orbitRadius = 7.6;
+        camTargetPos.set(2.8, 3.85, 5.3);
         camTargetLook.set(0, 2.25, -4.6);
       } else if (mode === "balcony") {
-        camTargetPos.set(0, 2.7, 5.05);
-        camTargetLook.set(0, 2.65, -6.2);
+        camTargetPos.set(0, 2.95, 4.9);
+        camTargetLook.set(0, 2.75, -6.4);
       } else if (mode === "front") {
-        camTargetPos.set(0, 1.9, 2.05);
-        camTargetLook.set(0, 2.75, -6.2);
+        camTargetPos.set(0, 1.55, 0.25);
+        camTargetLook.set(0, 2.85, -6.4);
       } else if (mode === "screen") {
-        camTargetPos.set(0, 3.1, -4.8);
-        camTargetLook.set(0, 1.35, 3.6);
+        camTargetPos.set(0, 2.85, -5.0);
+        camTargetLook.set(0, 1.45, 3.5);
       }
     }
 
@@ -2545,9 +2510,16 @@
         lbl.textContent = row.label;
         div.appendChild(lbl);
         for (let i = 1; i <= row.count; i++) {
+          // Real Galaxy Cineplex Center Aisle gap between seat 6 and seat 7!
+          if (i === 7) {
+            const aisle = document.createElement("span");
+            aisle.style.cssText = "display:inline-block;width:22px;flex-shrink:0;";
+            aisle.title = "Center Aisle";
+            div.appendChild(aisle);
+          }
           const code = `${row.label}${i}`;
           const btn = document.createElement("button");
-          btn.className = "q-seat" + (row.tier === "Recliner" ? " recliner" : "");
+          btn.className = "q-seat" + (row.tier === "Lounger" ? " recliner" : "");
           if (bookedSet.has(code)) {
             btn.classList.add("booked");
             btn.disabled = true;
@@ -2860,11 +2832,12 @@
       }
 
       // Revenue breakdown by seat tier
-      const tiers = { Silver: 0, Gold: 0, Recliner: 0 };
+      const tiers = {};
+      ROWS.forEach(r => tiers[r.tier] = 0);
       bookings.forEach(b => {
         b.seats.forEach(s => {
           const rm = getRowMeta(s);
-          tiers[rm.tier] += rm.price;
+          tiers[rm.tier] = (tiers[rm.tier] || 0) + rm.price;
         });
       });
       const maxTier = Math.max(1, ...Object.values(tiers));
@@ -2894,7 +2867,7 @@
       const seat = prompt(`Enter seat code sold at cash counter for ${selectedMovie.title} (${selectedTime})\nExample: A1 or D4`);
       if (!seat) return;
       const code = seat.trim().toUpperCase();
-      if (!/^[A-E][1-8]$/.test(code)) return showToast("Invalid seat code (use A1–E6)");
+      if (!/^[A-F]([1-9]|1[0-2])$/.test(code)) return showToast("Invalid seat code (use A1–F12)");
       if (getBookedSeatsSet().has(code)) return showToast(`Seat ${code} is already booked!`);
       const rm = getRowMeta(code);
       if (parseInt(code[1], 10) > rm.count) return showToast(`Row ${rm.label} has only ${rm.count} seats`);
