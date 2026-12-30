@@ -8,6 +8,7 @@
   <title>Galaxy Cineplex — 3D Ticket Booking &amp; Experience</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --bg: #09090b;
@@ -1349,6 +1350,18 @@
           </div>
         </div>
 
+        <div class="panel" style="margin-bottom:18px;border-color:var(--border-gold);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <strong>📷 Gate Ticket Verifier (Anti-Reuse Check)</strong>
+            <span class="badge badge-paid">Blocks Duplicate Entry</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="text" id="verifyInput" placeholder="Paste scanned QR text or Ticket ID (e.g. GLX-4825)" style="flex:1;min-width:210px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);" onkeydown="if(event.key==='Enter') verifyGateTicket()" />
+            <button class="btn btn-gold btn-sm" onclick="verifyGateTicket()">✅ Verify &amp; Check-In</button>
+          </div>
+          <div id="verifyResult" style="margin-top:10px;font-size:0.86rem;font-weight:700;display:none;padding:10px 12px;border-radius:10px;"></div>
+        </div>
+
         <div class="panel">
           <div class="owner-toolbar">
             <strong>📋 Live Ticket Register (Owner Ledger)</strong>
@@ -1448,8 +1461,9 @@
       <h2 style="font-weight:900;margin-top:4px;">Booking Confirmed!</h2>
       <p style="color:var(--muted);font-size:0.84rem;margin-top:3px;">Your digital QR ticket pass is ready for gate entry</p>
       <div class="ticket-pass" id="ticketReceipt"></div>
-      <canvas id="qrCanvas" class="qr-canvas" width="128" height="128"></canvas>
-      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:14px;">Show this QR / Ticket ID at Cinema Gate Entry</div>
+      <div id="qrBox" style="width:168px;height:168px;margin:12px auto 6px;padding:8px;background:#ffffff;border-radius:12px;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,0.45);"></div>
+      <div id="qrCodeHint" style="font-size:0.74rem;color:var(--gold-light);font-weight:700;margin-bottom:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;"></div>
+      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:14px;">Scan with ANY Phone Camera or Google Lens to see full ticket details</div>
       <div style="display:flex;gap:8px;">
         <button class="btn btn-gold" style="flex:1;" onclick="closeTicketModal()">Done</button>
         <button class="btn btn-ghost" style="flex:1;" onclick="window.print()">🖨️ Save / Print</button>
@@ -2837,41 +2851,82 @@
         <div><strong>Paid:</strong> ₹${ticket.amount} (${ticket.method})</div>
         <div><strong>Ticket Status:</strong> <span style="color:#34d399">✔ Confirmed${ticket.synced ? " & Synced" : ""}</span></div>
       `;
-      drawPseudoQR(ticket.id);
+      renderRealQR(ticket);
       document.getElementById("ticketModal").classList.remove("hidden");
     }
 
-    function drawPseudoQR(seedStr) {
-      const c = document.getElementById("qrCanvas");
-      const ctx = c.getContext("2d");
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, c.width, c.height);
-      const grid = 21;
-      const cell = c.width / grid;
-      let seed = 0;
-      for (let i = 0; i < seedStr.length; i++) seed = (seed * 31 + seedStr.charCodeAt(i)) >>> 0;
+    function renderRealQR(ticket) {
+      const box = document.getElementById("qrBox");
+      const hint = document.getElementById("qrCodeHint");
+      box.innerHTML = "";
 
-      const drawFinder = (gx, gy) => {
-        ctx.fillStyle = "#05060b";
-        ctx.fillRect(gx * cell, gy * cell, 7 * cell, 7 * cell);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect((gx + 1) * cell, (gy + 1) * cell, 5 * cell, 5 * cell);
-        ctx.fillStyle = "#05060b";
-        ctx.fillRect((gx + 2) * cell, (gy + 2) * cell, 3 * cell, 3 * cell);
-      };
-      drawFinder(0, 0);
-      drawFinder(grid - 7, 0);
-      drawFinder(0, grid - 7);
+      const verifyCode = ticket.verifyCode || (ticket.id + "-" + Math.abs(ticket.phone ? ticket.phone.split("").reduce((a, c) => a * 31 + c.charCodeAt(0), 7) : 1337).toString(36).slice(0, 4).toUpperCase());
+      ticket.verifyCode = verifyCode;
+      if (hint) hint.textContent = `VERIFY CODE: ${verifyCode}`;
 
-      ctx.fillStyle = "#05060b";
-      for (let y = 0; y < grid; y++) {
-        for (let x = 0; x < grid; x++) {
-          const inFinder = (x < 8 && y < 8) || (x >= grid - 8 && y < 8) || (x < 8 && y >= grid - 8);
-          if (inFinder) continue;
-          seed = (seed * 1664525 + 1013904223) >>> 0;
-          if ((seed & 0xff) > 125) ctx.fillRect(x * cell, y * cell, cell, cell);
-        }
+      // Real human- & scanner-readable payload embedded directly inside the QR!
+      const payload = [
+        "GALAXY CINEPLEX TICKET",
+        `ID: ${ticket.id}`,
+        `Name: ${ticket.customer}`,
+        `Phone: ${ticket.phone}`,
+        `Movie: ${ticket.movieTitle}`,
+        `Show: ${ticket.showtime}`,
+        `Seats: ${ticket.seats.join(", ")}`,
+        `Snacks: ${ticket.snacks || "None"}`,
+        `Paid: Rs.${ticket.amount}`,
+        `Code: ${verifyCode}`
+      ].join("\n");
+
+      if (typeof QRCode !== "undefined") {
+        new QRCode(box, {
+          text: payload,
+          width: 152,
+          height: 152,
+          colorDark: "#09090b",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } else {
+        box.innerHTML = `<div style="color:#09090b;font-weight:900;font-size:0.9rem;text-align:center;">${ticket.id}<br><span style="font-size:0.7rem;">${verifyCode}</span></div>`;
       }
+    }
+
+    function verifyGateTicket() {
+      const raw = (document.getElementById("verifyInput").value || "").trim();
+      const res = document.getElementById("verifyResult");
+      if (!raw) return;
+
+      // Accepts either bare "GLX-4825" OR full pasted QR text containing "ID: GLX-4825"!
+      const idMatch = raw.toUpperCase().match(/(GLX|CTR)-\d{4}/);
+      const lookupId = idMatch ? idMatch[0] : raw.toUpperCase();
+      const ticket = bookings.find(b => b.id.toUpperCase() === lookupId || (b.verifyCode && b.verifyCode.toUpperCase() === raw.toUpperCase()));
+
+      res.style.display = "block";
+      if (!ticket) {
+        res.style.background = "rgba(225, 29, 72, 0.16)";
+        res.style.border = "1px solid rgba(225, 29, 72, 0.45)";
+        res.style.color = "#fda4af";
+        res.textContent = `❌ INVALID TICKET — "${lookupId}" not found in register.`;
+        return;
+      }
+
+      if (ticket.checkedIn) {
+        res.style.background = "rgba(245, 158, 11, 0.16)";
+        res.style.border = "1px solid rgba(245, 158, 11, 0.5)";
+        res.style.color = "#fde68a";
+        res.textContent = `⚠️ ALREADY USED — ${ticket.id} (${ticket.customer}, Seats ${ticket.seats.join(", ")}) was already checked in! Duplicate entry blocked.`;
+        return;
+      }
+
+      ticket.checkedIn = true;
+      saveBookings();
+      renderOwner();
+      res.style.background = "rgba(16, 185, 129, 0.16)";
+      res.style.border = "1px solid rgba(16, 185, 129, 0.45)";
+      res.style.color = "#6ee7b7";
+      res.textContent = `✅ VALID ENTRY — ${ticket.id} | ${ticket.customer} | ${ticket.movieTitle} (${ticket.showtime}) | Seats: ${ticket.seats.join(", ")} | Marked USED!`;
+      document.getElementById("verifyInput").value = "";
     }
 
     function closeTicketModal() {
